@@ -49,7 +49,7 @@ export default function OtpScreen() {
   const [emailError, setEmailError] = useState('');
   const [otpError, setOtpError] = useState('');
 
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const inputRefs = useRef<Array<any>>([]);
 
   const handleSendEmail = async () => {
     setEmailError('');

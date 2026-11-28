@@ -39,7 +39,7 @@ const REPORT_REASONS = [
 export default function ReportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<any>(null);
   const params = useLocalSearchParams<{ phone?: string }>();
   const { t } = useTranslation();
   const { isDark } = useAppTheme();

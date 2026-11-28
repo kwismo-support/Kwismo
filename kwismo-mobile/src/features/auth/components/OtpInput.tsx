@@ -8,7 +8,7 @@ interface OtpInputProps {
 }
 
 export const OtpInput: React.FC<OtpInputProps> = ({ length = 6, value, onChange }) => {
-  const inputs = useRef<Array<TextInput | null>>([]);
+  const inputs = useRef<Array<any>>([]);
 
   const handleChange = (text: string, index: number) => {
     const clean = text.replace(/[^0-9]/g, '');

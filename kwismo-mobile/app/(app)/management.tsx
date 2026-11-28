@@ -65,7 +65,7 @@ export default function ManagementScreen() {
   const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
   const [otpTimer, setOtpTimer] = useState(60);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const otpInputRefs = useRef<Array<TextInput | null>>([]);
+  const otpInputRefs = useRef<Array<any>>([]);
 
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [targetActionNumber, setTargetActionNumber] = useState<UserSimNumber | null>(null);

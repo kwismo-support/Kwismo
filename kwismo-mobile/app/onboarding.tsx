@@ -26,7 +26,7 @@ export default function OnboardingScreen() {
   const { width: screenWidth } = useWindowDimensions();
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<any>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
 
   const isDraggingRef = useRef(false);
