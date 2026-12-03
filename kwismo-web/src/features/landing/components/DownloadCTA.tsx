@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@iconify/react';
+import { env } from '@/config/env';
 import ImgEquipe from '@/assets/illustrations/Img_Equipe.jpeg';
 
 export default function DownloadCTA() {
@@ -25,7 +26,7 @@ export default function DownloadCTA() {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href={import.meta.env.VITE_APP_APK_DOWNLOAD_URL}
+              href={env.apkDownloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               download="Kwismo.apk"
@@ -39,7 +40,7 @@ export default function DownloadCTA() {
             </a>
 
             <a
-              href={import.meta.env.VITE_APP_APK_DOWNLOAD_URL}
+              href={env.apkDownloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               download="Kwismo.apk"

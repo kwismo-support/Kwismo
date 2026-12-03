@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@iconify/react';
+import { env } from '@/config/env';
 import { motion } from 'framer-motion';
 import ImgHero from '@/assets/illustrations/Img_Hero.png';
 
@@ -32,7 +33,7 @@ export default function Hero() {
 
           <div className="mt-6 lg:mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
             <a
-              href={import.meta.env.VITE_APP_APK_DOWNLOAD_URL}
+              href={env.apkDownloadUrl}
               target="_blank"
               rel="noopener noreferrer"
               download="Kwismo.apk"

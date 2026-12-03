@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@iconify/react';
+import { env } from '@/config/env';
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import LogoColor from '@/assets/logo/Color_Logo.png';
@@ -23,7 +24,7 @@ export default function Footer() {
 
             <div className="mt-6 flex items-center gap-3">
               <a
-                href={import.meta.env.VITE_APP_APK_DOWNLOAD_URL}
+                href={env.apkDownloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 download="Kwismo.apk"
@@ -34,7 +35,7 @@ export default function Footer() {
               </a>
 
               <a
-                href={import.meta.env.VITE_APP_APK_DOWNLOAD_URL}
+                href={env.apkDownloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 download="Kwismo.apk"

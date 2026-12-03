@@ -1,0 +1,94 @@
+name: KWISMO — Sync APKs to AWS Environments
+
+on:
+  workflow_dispatch:
+    inputs:
+      prod_url:
+        description: 'Production APK URL'
+        required: true
+        default: 'https://expo.dev/artifacts/eas/yyIxSY2qyfCNv0X1xVhRsdk0ssc-aOvpJqfd8S7U6xQ.apk'
+      staging_url:
+        description: 'Staging APK URL'
+        required: true
+        default: 'https://expo.dev/artifacts/eas/tMBrrGkEkxisWQQU_PLXBUphvy5aLCKJk4Hv3nrAO2I.apk'
+      dev_url:
+        description: 'Dev APK URL'
+        required: true
+        default: 'https://expo.dev/artifacts/eas/Dts8eTEE8-pMJKxOOCxTFR9HDiACbjx0O0gRfc1DmDo.apk'
+
+jobs:
+  sync-apks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download & Upload APKs to AWS Backends
+        env:
+          PROD_URL: ${{ github.event.inputs.prod_url }}
+          STAGING_URL: ${{ github.event.inputs.staging_url }}
+          DEV_URL: ${{ github.event.inputs.dev_url }}
+          UPLOAD_KEY: ${{ secrets.APK_UPLOAD_KEY || 'KWISMO_APK_UPLOAD_KEY_2026' }}
+        run: |
+          python3 - << 'EOF'
+          import os
+          import subprocess
+          import sys
+          import urllib.request
+
+          targets = [
+              ("production", os.environ["PROD_URL"], "https://api.kwismo.com"),
+              ("staging", os.environ["STAGING_URL"], "https://api-staging.kwismo.com"),
+              ("dev", os.environ["DEV_URL"], "https://api-dev.kwismo.com"),
+          ]
+
+          upload_key = os.environ["UPLOAD_KEY"]
+          chunk_size = 5 * 1024 * 1024  # 5 MB
+
+          for name, expo_url, api_base in targets:
+              apk_path = f"/tmp/kwismo-{name}.apk"
+              print(f"[{name}] Downloading from {expo_url} ...", flush=True)
+              subprocess.run(
+                  ["curl", "-sS", "-L", "--fail", "-A", "Mozilla/5.0", "-o", apk_path, expo_url],
+                  check=True,
+              )
+              size = os.path.getsize(apk_path)
+              with open(apk_path, "rb") as f:
+                  magic = f.read(4)
+              if magic != b"PK\x03\x04":
+                  raise RuntimeError(f"[{name}] Invalid APK header: {magic!r}")
+              print(f"[{name}] Downloaded {size} bytes. Uploading to {api_base} ...", flush=True)
+
+              offset = 0
+              with open(apk_path, "rb") as f:
+                  while offset < size:
+                      chunk = f.read(chunk_size)
+                      if not chunk:
+                          break
+                      req = urllib.request.Request(
+                          f"{api_base}/api/v1/system/upload-apk?offset={offset}",
+                          data=chunk,
+                          method="POST",
+                          headers={
+                              "x-upload-key": upload_key,
+                              "Content-Type": "application/octet-stream",
+                              "User-Agent": "Mozilla/5.0",
+                          },
+                      )
+                      with urllib.request.urlopen(req, timeout=120) as resp:
+                          body = resp.read().decode("utf-8", errors="ignore")
+                      offset += len(chunk)
+                      print(f"[{name}] {offset}/{size} -> {body}", flush=True)
+
+              req = urllib.request.Request(
+                  f"{api_base}/download/Kwismo.apk",
+                  headers={"Range": "bytes=0-3", "User-Agent": "Mozilla/5.0"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  magic = resp.read()
+                  content_range = resp.headers.get("Content-Range", "")
+                  print(f"[{name}] Verified {api_base}/download/Kwismo.apk -> {resp.status} {content_range} {magic!r}", flush=True)
+                  if magic != b"PK\x03\x04" or f"/{size}" not in content_range:
+                      raise RuntimeError(f"[{name}] Verification failed: {content_range}, {magic!r}")
+
+              os.remove(apk_path)
+
+          print("ALL 3 APKS SYNCED AND VERIFIED.", flush=True)
+          EOF
