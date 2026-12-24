@@ -17,6 +17,28 @@ try {
 } catch {}
 
 export const PushNotificationService = {
+  /** Registers this device for server push (campaigns). Silent if push is not configured (no FCM key, Expo Go...). */
+  async registerForServerPush() {
+    if (!Notifications || Platform.OS === 'web') return;
+    try {
+      const Constants = require('expo-constants').default;
+      const projectId = Constants?.expoConfig?.extra?.eas?.projectId || Constants?.easConfig?.projectId;
+      if (!projectId) return;
+      const perm = await Notifications.getPermissionsAsync();
+      if (perm.status !== 'granted') return;
+      const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+      if (!token) return;
+      const { ApiClient } = require('@/shared/services/apiClient');
+      await ApiClient.request('/notifications/push-token', {
+        method: 'POST',
+        body: { token, plateforme: Platform.OS === 'ios' ? 'ios' : 'android' },
+        silent: true,
+      });
+    } catch (err) {
+      console.warn('[KWISMO PUSH] registration skipped:', err);
+    }
+  },
+
   async requestPermissions() {
     if (!Notifications || typeof Notifications.getPermissionsAsync !== 'function') return true;
     try {

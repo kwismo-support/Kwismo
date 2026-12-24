@@ -47,6 +47,7 @@ model User {
   auditLogs           AuditLog[]
   notifications       Notification[]
   feedbacks           Feedback[]
+  pushTokens          PushToken[]
 
   @@index([roleId])
   @@index([partnerId])
@@ -424,12 +425,91 @@ model AuditLog {
 // ---------------------------------------------------------------------------
 
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  texte     String
-  lu        Boolean  @default(false)
-  date      DateTime @default(now())
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  texte      String
+  titre      String?
+  categorie  String   @default("system") // system | conseil | promotion | info | alerte
+  route      String?  // ecran de l'app a ouvrir au clic (ex: "/(app)/plans")
+  campagneId String?
+  lu         Boolean  @default(false)
+  date       DateTime @default(now())
+
+  @@index([userId])
+  @@index([campagneId])
+}
+
+// ---------------------------------------------------------------------------
+// Campagnes de notifications (conseils, promotions, informations Kwismo)
+// ---------------------------------------------------------------------------
+
+model Campaign {
+  id          String  @id @default(cuid())
+  titreFr     String
+  titreEn     String
+  corpsFr     String
+  corpsEn     String
+  categorie   String  @default("info")      // conseil | promotion | info | alerte
+  route       String?                       // ecran ouvert au clic dans l'app
+  statut      String  @default("brouillon") // brouillon | programmee | en_cours | publiee | suspendue | annulee | archivee
+
+  // Declenchement : manuel (envoi immediat) | programme (une date) | recurrent
+  declencheur    String    @default("manuel")
+  dateProgrammee DateTime? // declencheur = programme
+  recurrence     String?   // daily | weekly | monthly (declencheur = recurrent)
+  heureEnvoi     String?   // "HH:MM" (heure du Cameroun, UTC+1)
+  joursSemaine   String?   // "1,3,5" (1 = lundi ... 7 = dimanche)
+  jourDuMois     Int?
+  dateDebut      DateTime?
+  dateFin        DateTime?
+  prochainEnvoi  DateTime? // prochaine execution calculee par le planificateur
+
+  // Ciblage : tous | conditions | utilisateurs
+  cible              String  @default("tous")
+  conditions         String? // JSON : {ancienneteMinJours, ancienneteMaxJours, langue, statut, aPlanActif, sansPlan}
+  utilisateursCibles String? // JSON : liste d'identifiants ou e-mails
+
+  canalPush  Boolean @default(true)
+  canalInApp Boolean @default(true)
+
+  nbEnvois        Int       @default(0)
+  nbDestinataires Int       @default(0)
+  dernierEnvoi    DateTime?
+  creePar         String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  deliveries CampaignDelivery[]
+
+  @@index([statut])
+  @@index([prochainEnvoi])
+}
+
+model CampaignDelivery {
+  id             String   @id @default(cuid())
+  campaignId     String
+  campaign       Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId         String
+  occurrenceKey  String   // identifie l'execution (date ISO) : empeche les doublons
+  notificationId String?
+  pushStatut     String   @default("non_envoye") // non_envoye | envoye | echec
+  dateEnvoi      DateTime @default(now())
+
+  @@unique([campaignId, userId, occurrenceKey])
+  @@index([campaignId])
+  @@index([userId])
+}
+
+model PushToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  token      String   @unique
+  plateforme String   @default("android")
+  actif      Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([userId])
 }

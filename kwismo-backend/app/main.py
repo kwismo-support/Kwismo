@@ -32,6 +32,7 @@ from app.db.prisma_client import connect_db, disconnect_db
 from app.modules.access_control.router import router as access_control_router
 from app.modules.ai_gateway.router import router as ai_gateway_router
 from app.modules.auth.router import router as auth_router
+from app.modules.campaigns.router import router as campaigns_router
 from app.modules.contacts.router import router as contacts_router
 from app.modules.devices.router import router as devices_router
 from app.modules.kpi.router import router as kpi_router
@@ -161,7 +162,10 @@ async def lifespan(app: FastAPI):
             await _seed_defaults()
     except Exception as exc:
         _logger.warning("Seed par défaut non appliqué au démarrage: %s", exc)
+    from app.modules.campaigns import scheduler as _campaign_scheduler
+    _scheduler_task = _campaign_scheduler.start()
     yield
+    _scheduler_task.cancel()
     await disconnect_db()
 
 
@@ -216,6 +220,7 @@ for router in (
     surveys_router,
     kpi_router,
     access_control_router,
+    campaigns_router,  # avant notifications_router : /notifications/push-token doit passer avant /notifications/{id}
     notifications_router,
     devices_router,
     settings_router,

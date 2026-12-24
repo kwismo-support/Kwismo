@@ -553,6 +553,8 @@
     "callSuspectOffline": "Numéro suspect (hors ligne)",
     "callIncoming": "Appel entrant",
     "callUnknownLocal": "Inconnu (évaluation locale)",
-    "callUnknown": "Numéro inconnu"
+    "callUnknown": "Numéro inconnu",
+    "kwismoAlert": "Alerte Kwismo",
+    "openLink": "Ouvrir"
   }
 }

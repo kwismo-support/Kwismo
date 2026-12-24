@@ -6,6 +6,9 @@ export interface NotificationBackendItem {
   texte: string;
   lu: boolean;
   date: string;
+  titre?: string | null;
+  categorie?: string;
+  route?: string | null;
 }
 
 export interface PaginatedNotifications {

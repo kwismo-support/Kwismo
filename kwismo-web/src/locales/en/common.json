@@ -45,7 +45,8 @@
     "userPortal": "User Portal",
     "myPortal": "User Portal",
     "plans": "Plans & Pricing",
-    "settings": "Settings"
+    "settings": "Settings",
+    "campaigns": "Campaigns"
   },
   "roles": {
     "admin": "Super Administrator",

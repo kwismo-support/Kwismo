@@ -10,3 +10,6 @@ class NotificationOut(BaseModel):
     texte: str = Field(..., examples=["Appel suspect détecté de +237690000005."])
     lu: bool = False
     date: datetime
+    titre: str | None = None
+    categorie: str = "system"
+    route: str | None = None

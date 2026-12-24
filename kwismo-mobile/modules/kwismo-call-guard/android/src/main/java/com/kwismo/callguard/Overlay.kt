@@ -54,7 +54,7 @@ object Overlay {
         val view = build(app, title, body, accent, number, primaryLabel, secondaryLabel)
         val type =
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-          else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+          else legacyType()
         val width = app.resources.displayMetrics.widthPixels - dp(app, 24)
         val lp = WindowManager.LayoutParams(
           width,
@@ -75,6 +75,9 @@ object Overlay {
       }
     }
   }
+
+  @Suppress("DEPRECATION")
+  private fun legacyType(): Int = WindowManager.LayoutParams.TYPE_PHONE
 
   private fun removeNow(app: Context) {
     val v = current ?: return

@@ -9,6 +9,7 @@ import { permissionManager } from '@/shared/services/permissionManager';
 import { GlobalPermissionGuardModal } from '@/shared/components/GlobalPermissionGuardModal';
 import { TabBar } from '@/shared/components/TabBar';
 import { callGuard } from '@/shared/services/callGuard';
+import { PushNotificationService } from '@/shared/services/pushNotificationService';
 import { callListenerService } from '@/features/call-detection/services/callListenerService';
 import { PostCallPromptModal } from '@/features/reports/components/PostCallPromptModal';
 import { usePostCallStore } from '@/features/call-detection/store/postCallStore';
@@ -54,7 +55,7 @@ export default function AppLayout() {
     if (isAuthenticated) {
       syncDelta();
       processOutbox();
-      callListenerService.initListener();
+      callListenerService.initListener().then(() => PushNotificationService.registerForServerPush()).catch(() => {});
       refreshPermissions();
 
       const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
@@ -72,7 +73,9 @@ export default function AppLayout() {
         if (Notifications?.addNotificationResponseReceivedListener) {
           notifSub = Notifications.addNotificationResponseReceivedListener((response: any) => {
             const data = response?.notification?.request?.content?.data;
-            if (data?.route && data?.phone) {
+            if (data?.route && !data?.phone) {
+              router.push(data.route as any);
+            } else if (data?.route && data?.phone) {
               hidePostCallPrompt();
               router.push({
                 pathname: data.route as any,

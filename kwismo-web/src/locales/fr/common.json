@@ -45,7 +45,8 @@
     "userPortal": "Espace Utilisateur",
     "myPortal": "Portail Utilisateur",
     "plans": "Tarifs & Formules",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "campaigns": "Campagnes"
   },
   "roles": {
     "admin": "Super Administrateur",

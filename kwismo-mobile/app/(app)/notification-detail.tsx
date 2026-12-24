@@ -122,7 +122,7 @@ export default function NotificationDetailScreen() {
 
               <View className="flex-1">
                 <Text className="font-caption text-xs font-semibold text-brand-orange uppercase tracking-wider mb-1">
-                  Alerte Kwismo
+                  {notification.titre || t('msg.kwismoAlert')}
                 </Text>
                 <Text className="font-caption text-xs text-slate-400 dark:text-slate-500">
                   {formatDate(notification.date)}
@@ -135,6 +135,16 @@ export default function NotificationDetailScreen() {
                 {notification.texte}
               </Text>
             </View>
+
+            {notification.route ? (
+              <TouchableOpacity
+                activeOpacity={0.88}
+                onPress={() => router.push(notification.route as any)}
+                className="hx-12 rounded-2xl bg-brand-green items-center justify-center"
+              >
+                <Text className="font-bold text-sm text-white">{t('msg.openLink')}</Text>
+              </TouchableOpacity>
+            ) : null}
 
             <View className="flex-row items-center justify-between p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/30">
               <View className="flex-row items-center space-x-2">

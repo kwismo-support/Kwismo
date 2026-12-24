@@ -214,7 +214,7 @@ export default function NotificationsScreen() {
                             : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        {item.texte}
+                        {item.titre ? `${item.titre}\n` : ''}{item.texte}
                       </Text>
                       <Text className="text-[11px] font-caption text-slate-400 dark:text-slate-500">
                         {formatDate(item.date)}

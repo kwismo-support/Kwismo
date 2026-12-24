@@ -29,6 +29,7 @@ const UserPortalPage       = lazy(() => import('@/features/user'));
 const ProfilePage          = lazy(() => import('@/features/profile'));
 const SettingsPage         = lazy(() => import('@/features/settings'));
 const PlansPage            = lazy(() => import('@/features/plans'));
+const CampaignsPage        = lazy(() => import('@/features/campaigns'));
 const NotificationsPage    = lazy(() => import('@/features/notifications'));
 const LegalPage            = lazy(() => import('@/features/legal/LegalPage'));
 
@@ -83,6 +84,7 @@ export function AppRouter() {
 
               <Route element={<RoleGuard roles={['super_admin', 'admin']} />}>
                 <Route path="/app/plans" element={<PlansPage />} />
+                <Route path="/app/campaigns" element={<CampaignsPage />} />
               </Route>
 
               <Route element={<RoleGuard roles={['user']} />}>
