@@ -530,12 +530,12 @@ export default function VerifyScreen() {
                   </Text>
                 </View>
                 <Text className="text-base font-bold text-slate-900 dark:text-white">
-                  {result?.operator || 'Opérateur Mobile'}
+                  {result?.operator || t('msg.mobileOperator')}
                 </Text>
               </View>
 
               <Text className="text-xs font-medium text-slate-400 dark:text-slate-400 mt-3">
-                {result?.recommendation || 'Aucune menace critique détectée'}
+                {result?.recommendation || t('msg.noCriticalThreat')}
               </Text>
             </View>
 

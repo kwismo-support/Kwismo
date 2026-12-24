@@ -1,12 +1,14 @@
 import { Platform, PermissionsAndroid } from 'react-native';
 import Constants from 'expo-constants';
 import * as Contacts from 'expo-contacts/legacy';
+import { callGuard } from './callGuard';
 
 export interface PermissionStatusResult {
   hasAll: boolean;
   contacts: boolean;
   notifications: boolean;
   callLog: boolean;
+  overlay: boolean;
   missingPermissions: string[];
 }
 
@@ -81,13 +83,18 @@ export const permissionManager = {
     }
     if (!callLogGranted) missingPermissions.push('callLog');
 
-    const hasAll = contactsGranted && notificationsGranted && callLogGranted;
+    // Display over other apps: required for the warning/post-call card shown while the app is closed.
+    const overlayGranted = Platform.OS !== 'android' || isExpoGo || callGuard.canDrawOverlays();
+    if (!overlayGranted) missingPermissions.push('overlay');
+
+    const hasAll = contactsGranted && notificationsGranted && callLogGranted && overlayGranted;
 
     return {
       hasAll,
       contacts: contactsGranted,
       notifications: notificationsGranted,
       callLog: callLogGranted,
+      overlay: overlayGranted,
       missingPermissions,
     };
   },
@@ -125,6 +132,10 @@ export const permissionManager = {
         }
         await PermissionsAndroid.requestMultiple(perms);
       } catch {}
+    }
+
+    if (Platform.OS === 'android' && !isExpoGo && !callGuard.canDrawOverlays()) {
+      callGuard.openOverlaySettings();
     }
 
     return this.checkPermissions();

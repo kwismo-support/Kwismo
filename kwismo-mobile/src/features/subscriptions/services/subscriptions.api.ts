@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/services/apiClient';
+import i18next from 'i18next';
 import type { SubscriptionPlanItem, UserSubscriptionState, FamilyMemberItem } from '../types/subscription.types';
 
 export const subscriptionsApi = {
@@ -30,14 +31,14 @@ export const subscriptionsApi = {
     if (res.success) {
       return {
         success: true,
-        message: res.message || 'Souscription validée avec succès.',
+        message: res.message || i18next.t('msg.subscriptionOk'),
         transactionId: res.data?.transaction_id,
         ussdCode: res.data?.ussd_code,
       };
     }
     return {
       success: false,
-      message: res.message || 'Échec de la transaction.',
+      message: res.message || i18next.t('msg.transactionFailed'),
     };
   },
 
@@ -48,12 +49,12 @@ export const subscriptionsApi = {
       return {
         success: true,
         member: res.data,
-        message: res.message || 'Membre invité avec succès.',
+        message: res.message || i18next.t('msg.memberInvited'),
       };
     }
     return {
       success: false,
-      message: res.message || "Impossible d'inviter ce numéro.",
+      message: res.message || i18next.t('msg.cannotInvite'),
     };
   },
 

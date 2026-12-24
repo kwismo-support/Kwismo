@@ -279,13 +279,17 @@
     "free": "Free",
     "deleteAccountConfirmTitle": "Delete Account",
     "deleteAccountConfirmMessage": "Are you sure you want to permanently delete your account and personal data? This action cannot be undone.",
-    "delete": "Delete",
     "backToLogin": "Back to login",
     "days": "days",
     "day": "day",
     "numbers": "numbers",
     "number": "number",
     "members": "members",
-    "member": "member"
+    "member": "member",
+    "close": "Close",
+    "lastUpdated": "Last updated",
+    "compromised": "Compromised",
+    "reported": "Reported",
+    "incomingCall": "Incoming call"
   }
 }

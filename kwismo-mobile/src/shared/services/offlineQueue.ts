@@ -1,4 +1,5 @@
 import { storage } from './storage';
+import i18next from 'i18next';
 import { ApiClient } from './apiClient';
 import { toast } from '../store/toastStore';
 
@@ -47,7 +48,7 @@ export const offlineQueue = {
 
     toast.info(
       userMessage ||
-        'Action sauvegardée hors-ligne. Elle sera synchronisée automatiquement dès le retour du réseau.'
+        i18next.t('msg.offlineSaved')
     );
 
     // Attempt to process queue immediately in case network just recovered
@@ -105,7 +106,7 @@ export const offlineQueue = {
 
       if (processedCount > 0) {
         toast.success(
-          `${processedCount} action(s) synchronisée(s) avec succès avec le serveur !`
+          i18next.t('msg.synced', { count: processedCount })
         );
       }
 

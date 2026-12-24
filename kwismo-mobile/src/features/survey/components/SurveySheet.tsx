@@ -1,5 +1,6 @@
 // Composant de feuille ou carte de sondage de satisfaction
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 
 interface SurveySheetProps {
@@ -9,15 +10,16 @@ interface SurveySheetProps {
 }
 
 export const SurveySheet: React.FC<SurveySheetProps> = ({
-  title = 'Votre avis compte',
+  title,
   onSubmit,
 }) => {
+  const { t } = useTranslation();
   const [rating, setRating] = useState(5);
   const [feedback, setFeedback] = useState('');
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>{title ?? t('msg.yourOpinion')}</Text>
       <View style={styles.starsRow}>
         {[1, 2, 3, 4, 5].map((star) => (
           <TouchableOpacity key={star} onPress={() => setRating(star)}>
@@ -28,13 +30,13 @@ export const SurveySheet: React.FC<SurveySheetProps> = ({
 
       <TextInput
         style={styles.input}
-        placeholder="Un commentaire à partager ?"
+        placeholder={t('msg.commentPlaceholder')}
         value={feedback}
         onChangeText={setFeedback}
       />
 
       <TouchableOpacity style={styles.button} onPress={() => onSubmit(rating, feedback)}>
-        <Text style={styles.buttonText}>Envoyer</Text>
+        <Text style={styles.buttonText}>{t('msg.send')}</Text>
       </TouchableOpacity>
     </View>
   );

@@ -103,7 +103,7 @@ export function useNotifications() {
     try {
       const res = await notificationsApi.deleteNotification(id);
       if (res.success) {
-        toast.success('Notification supprimée.');
+        toast.success(i18next.t('msg.notifDeleted'));
       }
     } catch (err) {
       console.error('Failed to delete notification:', err);

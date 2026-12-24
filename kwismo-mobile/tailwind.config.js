@@ -157,6 +157,10 @@ module.exports = {
       Object.entries(pixelSpacingMap).forEach(([key, val]) => {
         newUtilities[`.wx-${key}`] = { width: val };
         newUtilities[`.hx-${key}`] = { height: val };
+        newUtilities[`.min-wx-${key}`] = { minWidth: val };
+        newUtilities[`.min-hx-${key}`] = { minHeight: val };
+        newUtilities[`.max-wx-${key}`] = { maxWidth: val };
+        newUtilities[`.max-hx-${key}`] = { maxHeight: val };
       });
       addUtilities(newUtilities);
     }),

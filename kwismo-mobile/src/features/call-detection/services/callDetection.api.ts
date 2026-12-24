@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/services/apiClient';
+import i18next from 'i18next';
 import { lookupNumberOffline } from '@/shared/services/database';
 
 export interface CallLogItem {
@@ -22,7 +23,7 @@ export const callDetectionApi = {
       return {
         id: `call-${Date.now()}`,
         phone_number: data.valeur || phoneNumber,
-        caller_name: data.statut === 'frauduleux' ? 'Numéro Suspect / Arnaqueur' : 'Appel Entrant',
+        caller_name: data.statut === 'frauduleux' ? i18next.t('msg.callSuspect') : i18next.t('msg.callIncoming'),
         risk_score: data.score_risque ?? 0.85,
         statut: data.statut || 'frauduleux',
         timestamp: new Date().toISOString(),
@@ -36,7 +37,7 @@ export const callDetectionApi = {
         return {
           id: `call-offline-${Date.now()}`,
           phone_number: cached.valeur,
-          caller_name: cached.statut === 'frauduleux' ? 'Numéro Suspect (Hors ligne)' : 'Appel Entrant',
+          caller_name: cached.statut === 'frauduleux' ? i18next.t('msg.callSuspectOffline') : i18next.t('msg.callIncoming'),
           risk_score: cached.score_risque,
           statut: cached.statut || 'securise',
           timestamp: new Date().toISOString(),
@@ -46,7 +47,7 @@ export const callDetectionApi = {
       return {
         id: `call-sim-${Date.now()}`,
         phone_number: phoneNumber,
-        caller_name: 'Inconnu (Évaluation locale)',
+        caller_name: i18next.t('msg.callUnknownLocal'),
         risk_score: 0.88,
         statut: 'frauduleux',
         timestamp: new Date().toISOString(),

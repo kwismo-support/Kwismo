@@ -100,7 +100,7 @@ export const VerificationGraphic: React.FC<VerificationGraphicProps> = ({
           </Animated.View>
         )}
 
-        <View className="w-32 h-32 items-center justify-center relative">
+        <View className="wx-32 hx-32 items-center justify-center relative">
           <Icon
             name="solar:shield-minimalistic-bold"
             size={84}

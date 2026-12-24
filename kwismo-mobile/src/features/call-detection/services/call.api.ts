@@ -1,4 +1,5 @@
 // Service API backend pour la détection et la vérification d'appels entrants suspects
+import i18next from 'i18next';
 import { ApiClient } from '../../../shared/services/apiClient';
 
 export interface CallDetectionPayload {
@@ -21,7 +22,7 @@ export const callApi = {
       mockDataFallback: {
         isSpam: false,
         riskScore: 5,
-        callerName: 'Numéro inconnu',
+        callerName: i18next.t('msg.callUnknown'),
       },
     });
   },

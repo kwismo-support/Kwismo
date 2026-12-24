@@ -138,7 +138,7 @@ export const HeaderSearchModal: React.FC<HeaderSearchModalProps> = ({
           style={{ paddingTop: Math.max(insets.top + 8, 16) }}
         >
           <View className="flex-row items-center gap-2.5">
-            <View className="flex-1 h-12 rounded-full bg-white dark:bg-brand-cardDark flex-row items-center shadow-lg elevation-6 px-3.5">
+            <View className="flex-1 hx-12 rounded-full bg-white dark:bg-brand-cardDark flex-row items-center shadow-lg elevation-6 px-3.5">
               <Icon
                 name="solar:magnifer-linear"
                 size={20}
@@ -151,7 +151,7 @@ export const HeaderSearchModal: React.FC<HeaderSearchModalProps> = ({
                 onChangeText={setQuery}
                 placeholder={t('common.searchPlaceholder')}
                 placeholderTextColor={themeColors.inputPlaceholder}
-                className="flex-1 h-12 font-medium text-sm text-slate-900 dark:text-white py-0"
+                className="flex-1 hx-12 font-medium text-sm text-slate-900 dark:text-white py-0"
               />
               {query.length > 0 && (
                 <TouchableOpacity onPress={() => setQuery('')} className="p-2">
@@ -177,7 +177,7 @@ export const HeaderSearchModal: React.FC<HeaderSearchModalProps> = ({
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
-              className="max-h-90"
+              className="max-hx-90"
             >
               {filteredResults.length === 0 ? (
                 <View className="py-8 items-center justify-center">
@@ -196,7 +196,7 @@ export const HeaderSearchModal: React.FC<HeaderSearchModalProps> = ({
                       index < filteredResults.length - 1 ? 'border-b border-slate-100 dark:border-slate-700/40' : ''
                     }`}
                   >
-                    <View className="w-9 h-9 rounded-full bg-brand-green/10 items-center justify-center mr-3">
+                    <View className="wx-9 hx-9 rounded-full bg-brand-green/10 items-center justify-center mr-3">
                       <Icon name={item.icon} size={20} color="#25B46E" />
                     </View>
                     <View className="flex-1">

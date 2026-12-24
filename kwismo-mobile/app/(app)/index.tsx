@@ -58,7 +58,7 @@ export default function HomeScreen() {
   const handleClearHistory = async () => {
     await activityHistoryService.clearHistory();
     await refresh();
-    toast.info(t('common.historyCleared') || "Historique d'activité effacé");
+    toast.info(t('common.historyCleared'));
   };
 
   const userName = useMemo(() => {

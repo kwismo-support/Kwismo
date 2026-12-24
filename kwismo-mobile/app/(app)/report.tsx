@@ -305,7 +305,7 @@ export default function ReportScreen() {
                         : 'border-slate-300 dark:border-slate-600'
                     }`}
                   >
-                    {isSelected && <View className="w-2 h-2 rounded-full bg-white" />}
+                    {isSelected && <View className="wx-2 hx-2 rounded-full bg-white" />}
                   </View>
                 </TouchableOpacity>
               );
@@ -389,7 +389,7 @@ export default function ReportScreen() {
                     onPress={() => handleSelectRecentCall(call.phone)}
                     className="flex-row items-center py-3 border-b border-slate-100 dark:border-slate-800"
                   >
-                    <View className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-950/40 items-center justify-center mr-3">
+                    <View className="wx-9 hx-9 rounded-full bg-emerald-50 dark:bg-emerald-950/40 items-center justify-center mr-3">
                       <Icon name="solar:phone-calling-rounded-bold" color="#25B876" size={20} />
                     </View>
                     <View className="flex-1">
@@ -429,7 +429,7 @@ export default function ReportScreen() {
                 setSuccessModalVisible(false);
                 router.back();
               }}
-              className="h-12 rounded-xl w-full items-center justify-center bg-brand-green"
+              className="hx-12 rounded-xl w-full items-center justify-center bg-brand-green"
             >
               <Text className="font-font-bold text-base font-bold text-white">{t('report.finishBtn')}</Text>
             </TouchableOpacity>

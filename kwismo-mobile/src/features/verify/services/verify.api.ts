@@ -1,4 +1,5 @@
 import { ApiClient } from '../../../shared/services/apiClient';
+import i18next from 'i18next';
 import {
   cacheNumbers,
   lookupNumberOffline,
@@ -68,7 +69,7 @@ export const verifyApi = {
           ? 'MEDIUM'
           : 'LOW';
 
-        const opName = data.operator_name || 'Opérateur Mobile';
+        const opName = data.operator_name || i18next.t('msg.mobileOperator');
 
         const enrichedResult: VerifyResult = {
           id: data.id || `num-${Date.now()}`,
@@ -86,10 +87,10 @@ export const verifyApi = {
           operator_id: data.operator_id,
           operator: opName,
           recommendation: isDanger
-            ? 'Numéro à risque élevé identifié'
+            ? i18next.t('msg.highRiskNumber')
             : isWarning
-            ? 'Activité suspecte signalée'
-            : 'Aucune menace critique détectée',
+            ? i18next.t('msg.suspiciousReported')
+            : i18next.t('msg.noCriticalThreat'),
         };
 
         return {
@@ -101,14 +102,14 @@ export const verifyApi = {
       if (res.success === false && res.errorCode !== 'NETWORK_ERROR') {
         return {
           success: false,
-          message: res.message || 'Erreur de vérification',
+          message: res.message || i18next.t('msg.verifyError'),
           status: res.status,
         };
       }
     } catch (err: any) {
       return {
         success: false,
-        message: err.message || 'Erreur de vérification',
+        message: err.message || i18next.t('msg.verifyError'),
       };
     }
 
@@ -149,15 +150,15 @@ export const verifyApi = {
           est_compromis: isDanger,
           nombre_signalements: offlineItem.nombre_signalements || 0,
           reportCount: offlineItem.nombre_signalements || 0,
-          operator: offlineItem.operator_name || 'Opérateur Mobile',
-          recommendation: 'Évaluation calculée depuis les règles en cache local (mode hors-ligne)',
+          operator: offlineItem.operator_name || i18next.t('msg.mobileOperator'),
+          recommendation: i18next.t('msg.offlineEval'),
         } as VerifyResult,
       };
     }
 
     return {
       success: false,
-      message: 'Aucun enregistrement local ni réseau pour ce numéro',
+      message: i18next.t('msg.noRecord'),
     };
   },
 };

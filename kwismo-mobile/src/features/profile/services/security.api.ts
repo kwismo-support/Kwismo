@@ -1,4 +1,5 @@
 import { ApiClient } from '../../../shared/services/apiClient';
+import i18next from 'i18next';
 import { getRealDeviceName, getDevicePhysicalLocation, formatDeviceName } from '../../../shared/utils/deviceHelper';
 
 export interface ChangePasswordPayload {
@@ -34,8 +35,8 @@ const buildCurrentSession = (): ActiveSessionResponse => ({
   device_name: getRealDeviceName(),
   device_type: 'mobile',
   location: getDevicePhysicalLocation(),
-  ip_address: 'Localisation GPS Appareil',
-  last_active: 'En cours (Maintenant)',
+  ip_address: i18next.t('msg.deviceGps'),
+  last_active: i18next.t('msg.activeNow'),
   is_current: true,
 });
 
@@ -61,10 +62,10 @@ export const securityApi = {
           id: dev.id,
           device_name: isCurrent ? getRealDeviceName() : formatDeviceName(dev.nom || dev.identifiant),
           device_type: 'mobile',
-          location: isCurrent ? getDevicePhysicalLocation() : 'Appareil vérifié',
+          location: isCurrent ? getDevicePhysicalLocation() : i18next.t('msg.verifiedDevice'),
 
-          ip_address: isCurrent ? 'Localisation GPS Appareil' : (dev.identifiant && !dev.identifiant.includes('kwismo-device') ? dev.identifiant : 'Cameroun'),
-          last_active: isCurrent ? 'En cours (Maintenant)' : (dev.date_derniere_connexion ? new Date(dev.date_derniere_connexion).toLocaleString('fr-FR') : 'Récemment'),
+          ip_address: isCurrent ? i18next.t('msg.deviceGps') : (dev.identifiant && !dev.identifiant.includes('kwismo-device') ? dev.identifiant : 'Cameroun'),
+          last_active: isCurrent ? i18next.t('msg.activeNow') : (dev.date_derniere_connexion ? new Date(dev.date_derniere_connexion).toLocaleString('fr-FR') : i18next.t('msg.recently')),
           is_current: isCurrent,
         };
       });

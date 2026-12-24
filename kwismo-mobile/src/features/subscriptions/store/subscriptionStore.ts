@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18next from 'i18next';
 import { storage } from '@/shared/services/storage';
 import { subscriptionsApi } from '../services/subscriptions.api';
 import type {
@@ -120,8 +121,8 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
         ? [
             {
               id: 'admin_self',
-              name: 'Moi (Chef de famille)',
-              phoneNumber: 'Numéro Principal',
+              name: i18next.t('msg.meHead'),
+              phoneNumber: i18next.t('msg.mainNumber'),
               role: 'admin',
               joinedAt: now.toISOString(),
               isProtected: true,

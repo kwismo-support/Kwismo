@@ -157,7 +157,7 @@ export default function SubscriptionCheckoutScreen() {
                 : 'bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800'
             }`}
           >
-            <View className="w-10 h-10 rounded-xl bg-orange-500 items-center justify-center mr-3">
+            <View className="wx-10 hx-10 rounded-xl bg-orange-500 items-center justify-center mr-3">
               <Icon name="solar:wallet-money-bold" size={20} color="#FFFFFF" />
             </View>
             <View className="flex-1">
@@ -168,10 +168,10 @@ export default function SubscriptionCheckoutScreen() {
                 {t('subscriptions.checkout.orangeNotice')}
               </Text>
             </View>
-            <View className={`w-5 h-5 rounded-full border items-center justify-center ${
+            <View className={`wx-5 hx-5 rounded-full border items-center justify-center ${
               paymentMethod === 'orange_money' ? 'border-orange-500 bg-orange-500' : 'border-slate-300 dark:border-slate-600'
             }`}>
-              {paymentMethod === 'orange_money' && <View className="w-2 h-2 rounded-full bg-white" />}
+              {paymentMethod === 'orange_money' && <View className="wx-2 hx-2 rounded-full bg-white" />}
             </View>
           </TouchableOpacity>
 
@@ -185,7 +185,7 @@ export default function SubscriptionCheckoutScreen() {
                 : 'bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800'
             }`}
           >
-            <View className="w-10 h-10 rounded-xl bg-amber-500 items-center justify-center mr-3">
+            <View className="wx-10 hx-10 rounded-xl bg-amber-500 items-center justify-center mr-3">
               <Icon name="solar:card-send-bold" size={20} color="#FFFFFF" />
             </View>
             <View className="flex-1">
@@ -196,10 +196,10 @@ export default function SubscriptionCheckoutScreen() {
                 {t('subscriptions.checkout.mtnNotice')}
               </Text>
             </View>
-            <View className={`w-5 h-5 rounded-full border items-center justify-center ${
+            <View className={`wx-5 hx-5 rounded-full border items-center justify-center ${
               paymentMethod === 'mtn_momo' ? 'border-amber-500 bg-amber-500' : 'border-slate-300 dark:border-slate-600'
             }`}>
-              {paymentMethod === 'mtn_momo' && <View className="w-2 h-2 rounded-full bg-white" />}
+              {paymentMethod === 'mtn_momo' && <View className="wx-2 hx-2 rounded-full bg-white" />}
             </View>
           </TouchableOpacity>
 
@@ -213,7 +213,7 @@ export default function SubscriptionCheckoutScreen() {
                 : 'bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800'
             }`}
           >
-            <View className="w-10 h-10 rounded-xl bg-indigo-600 items-center justify-center mr-3">
+            <View className="wx-10 hx-10 rounded-xl bg-indigo-600 items-center justify-center mr-3">
               <Icon name="solar:hashtag-square-bold" size={20} color="#FFFFFF" />
             </View>
             <View className="flex-1">
@@ -224,10 +224,10 @@ export default function SubscriptionCheckoutScreen() {
                 {t('subscriptions.checkout.ussdNotice')}
               </Text>
             </View>
-            <View className={`w-5 h-5 rounded-full border items-center justify-center ${
+            <View className={`wx-5 hx-5 rounded-full border items-center justify-center ${
               paymentMethod === 'ussd' ? 'border-indigo-500 bg-indigo-500' : 'border-slate-300 dark:border-slate-600'
             }`}>
-              {paymentMethod === 'ussd' && <View className="w-2 h-2 rounded-full bg-white" />}
+              {paymentMethod === 'ussd' && <View className="wx-2 hx-2 rounded-full bg-white" />}
             </View>
           </TouchableOpacity>
         </View>
@@ -274,7 +274,7 @@ export default function SubscriptionCheckoutScreen() {
       <Modal visible={successModalVisible} transparent animationType="fade">
         <View className="flex-1 bg-black/60 items-center justify-center p-6">
           <View className="w-full max-w-sm rounded-3xl p-6 items-center bg-white dark:bg-brand-cardDark border border-slate-100 dark:border-slate-800 shadow-2xl">
-            <View className="w-16 h-16 rounded-full bg-emerald-500/20 items-center justify-center mb-4">
+            <View className="wx-16 hx-16 rounded-full bg-emerald-500/20 items-center justify-center mb-4">
               <Icon name="solar:shield-check-bold" size={36} color="#10B981" />
             </View>
 

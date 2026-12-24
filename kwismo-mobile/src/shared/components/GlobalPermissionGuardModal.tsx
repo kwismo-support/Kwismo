@@ -23,6 +23,7 @@ export const GlobalPermissionGuardModal: React.FC<GlobalPermissionGuardModalProp
   const showCallLog = missingPermissions.includes('callLog');
   const showContacts = missingPermissions.includes('contacts');
   const showNotif = missingPermissions.includes('notifications');
+  const showOverlay = missingPermissions.includes('overlay');
 
   if (!visible || missingPermissions.length === 0) return null;
 
@@ -45,7 +46,7 @@ export const GlobalPermissionGuardModal: React.FC<GlobalPermissionGuardModalProp
           <View className="w-full gap-2 mb-4">
             {showCallLog && (
               <View className="flex-row items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
-                <View className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 items-center justify-center mr-3">
+                <View className="wx-8 hx-8 rounded-full bg-emerald-100 dark:bg-emerald-950/60 items-center justify-center mr-3">
                   <Icon name="solar:phone-calling-rounded-bold" size={18} color="#25B46E" />
                 </View>
                 <View className="flex-1">
@@ -61,7 +62,7 @@ export const GlobalPermissionGuardModal: React.FC<GlobalPermissionGuardModalProp
 
             {showContacts && (
               <View className="flex-row items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
-                <View className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950/60 items-center justify-center mr-3">
+                <View className="wx-8 hx-8 rounded-full bg-blue-100 dark:bg-blue-950/60 items-center justify-center mr-3">
                   <Icon name="solar:users-group-two-rounded-bold" size={18} color="#3B82F6" />
                 </View>
                 <View className="flex-1">
@@ -75,9 +76,25 @@ export const GlobalPermissionGuardModal: React.FC<GlobalPermissionGuardModalProp
               </View>
             )}
 
+            {showOverlay && (
+              <View className="flex-row items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                <View className="wx-8 hx-8 rounded-full bg-rose-100 dark:bg-rose-950/60 items-center justify-center mr-3">
+                  <Icon name="solar:shield-warning-bold" size={18} color="#E11D48" />
+                </View>
+                <View className="flex-1">
+                  <Text className="font-montserrat-bold text-xs font-bold text-slate-900 dark:text-white">
+                    {t('permissions.permOverlayTitle')}
+                  </Text>
+                  <Text className="text-2xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                    {t('permissions.permOverlayDesc')}
+                  </Text>
+                </View>
+              </View>
+            )}
+
             {showNotif && (
               <View className="flex-row items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
-                <View className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-950/60 items-center justify-center mr-3">
+                <View className="wx-8 hx-8 rounded-full bg-amber-100 dark:bg-amber-950/60 items-center justify-center mr-3">
                   <Icon name="solar:bell-bold" size={18} color="#D97706" />
                 </View>
                 <View className="flex-1">

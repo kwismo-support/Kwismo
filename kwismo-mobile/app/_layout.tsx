@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Platform, View, Text, StyleSheet } from 'react-native';
+import { Platform, View, Text, StyleSheet, AppState } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -24,6 +24,8 @@ import { useOTAUpdates } from '@/shared/utils/useOTAUpdates';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { offlineQueue } from '@/shared/services/offlineQueue';
 import { callDetectionService } from '@/shared/services/callDetectionService';
+import { callGuard } from '@/shared/services/callGuard';
+import i18next from 'i18next';
 
 if (typeof globalThis !== 'undefined') {
   const origError = console.error;
@@ -86,7 +88,7 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { 
         <SafeAreaProvider>
           <StatusBar style="light" />
           <View style={{ flex: 1, backgroundColor: '#161E33', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-            <Text style={{ color: '#FF9900', fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>Une erreur s'est produite</Text>
+            <Text style={{ color: '#FF9900', fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>{i18next.t('msg.errorOccurred')}</Text>
             <Text style={{ color: '#FFFFFF', fontSize: 14, textAlign: 'center' }}>{String(this.state.error?.message || this.state.error)}</Text>
           </View>
         </SafeAreaProvider>
@@ -203,6 +205,24 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, initializeAuth]);
 
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') {
+        callDetectionService.refresh().catch(() => {});
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    const onLang = () => callGuard.sync().catch(() => {});
+    i18next.on('languageChanged', onLang);
+    return () => {
+      i18next.off('languageChanged', onLang);
+    };
+  }, []);
 
   if (!fontsLoaded) {
     return null;

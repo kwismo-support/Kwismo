@@ -139,7 +139,7 @@ export function ContactCard({
 
         {showSelection && (
           <View
-            className={`w-5 h-5 rounded-full border items-center justify-center ${
+            className={`wx-5 hx-5 rounded-full border items-center justify-center ${
               isSelected
                 ? 'border-brand-green bg-brand-green'
                 : 'border-slate-300 dark:border-slate-600'

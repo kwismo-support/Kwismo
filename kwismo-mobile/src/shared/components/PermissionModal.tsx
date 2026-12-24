@@ -34,7 +34,7 @@ export const PermissionModal: React.FC<PermissionModalProps> = ({
     <Modal visible={visible} transparent animationType="fade">
       <View className="flex-1 bg-black/65 justify-center items-center px-5">
         <View className="w-full max-w-xs rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-brand-cardDark p-6 items-center shadow-xl elevation-10">
-          <View className="w-16 h-16 rounded-full bg-brand-green/15 justify-center items-center mb-4">
+          <View className="wx-16 hx-16 rounded-full bg-brand-green/15 justify-center items-center mb-4">
             <Icon name={iconName} size={36} color={iconColor} />
           </View>
 

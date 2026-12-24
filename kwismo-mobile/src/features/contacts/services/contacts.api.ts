@@ -1,4 +1,5 @@
 import { ApiClient, ApiResponse } from '../../../shared/services/apiClient';
+import i18next from 'i18next';
 import { offlineQueue } from '../../../shared/services/offlineQueue';
 
 export interface ContactItem {
@@ -46,7 +47,7 @@ export const contactsApi = {
       await offlineQueue.enqueue('phone_add', '/contacts', 'POST', payload);
       return {
         success: true,
-        message: 'Contact enregistré hors-ligne',
+        message: i18next.t('msg.contactOffline'),
         data: {
           id: `offline-${Date.now()}`,
           nom: payload.nom,

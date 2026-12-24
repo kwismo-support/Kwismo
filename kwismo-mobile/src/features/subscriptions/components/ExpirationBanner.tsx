@@ -28,7 +28,7 @@ export function ExpirationBanner() {
     return (
       <View className="mx-4 my-2.5 p-3.5 rounded-2xl bg-brand-blue/10 border border-brand-blue/20 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
-          <View className="w-8 h-8 rounded-full bg-brand-blue/20 items-center justify-center mr-2.5">
+          <View className="wx-8 hx-8 rounded-full bg-brand-blue/20 items-center justify-center mr-2.5">
             <Icon name="solar:shield-star-bold" size={18} color="#2563EB" />
           </View>
           <View className="flex-1">
@@ -58,7 +58,7 @@ export function ExpirationBanner() {
     return (
       <View className="mx-4 my-2.5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
-          <View className="w-8 h-8 rounded-full bg-amber-500/20 items-center justify-center mr-2.5">
+          <View className="wx-8 hx-8 rounded-full bg-amber-500/20 items-center justify-center mr-2.5">
             <Icon name="solar:clock-circle-bold" size={18} color="#D97706" />
           </View>
           <View className="flex-1">
@@ -92,7 +92,7 @@ export function ExpirationBanner() {
     return (
       <View className="mx-4 my-2.5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
-          <View className="w-8 h-8 rounded-full bg-rose-500/20 items-center justify-center mr-2.5">
+          <View className="wx-8 hx-8 rounded-full bg-rose-500/20 items-center justify-center mr-2.5">
             <Icon name="solar:danger-triangle-bold" size={18} color="#E11D48" />
           </View>
           <View className="flex-1">
@@ -122,7 +122,7 @@ export function ExpirationBanner() {
   return (
     <View className="mx-4 my-2.5 p-3.5 rounded-2xl bg-slate-900/10 dark:bg-rose-950/40 border border-rose-600/40 flex-row items-center justify-between">
       <View className="flex-row items-center flex-1 pr-3">
-        <View className="w-8 h-8 rounded-full bg-rose-600/20 items-center justify-center mr-2.5">
+        <View className="wx-8 hx-8 rounded-full bg-rose-600/20 items-center justify-center mr-2.5">
           <Icon name="solar:shield-cross-bold" size={18} color="#E11D48" />
         </View>
         <View className="flex-1">

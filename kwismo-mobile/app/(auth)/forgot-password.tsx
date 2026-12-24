@@ -55,7 +55,7 @@ export default function ForgotPasswordScreen() {
         <StatusBar style="light" />
         <View className="flex-1 px-6 justify-center items-center">
           <View className="w-full bg-white/10 dark:bg-slate-900/60 p-6 rounded-3xl border border-white/20 items-center">
-            <View className="w-16 h-16 rounded-full bg-emerald-500/20 items-center justify-center mb-4 border border-emerald-500/30">
+            <View className="wx-16 hx-16 rounded-full bg-emerald-500/20 items-center justify-center mb-4 border border-emerald-500/30">
               <Icon name="solar:letter-opened-bold" color="#10B981" size={36} />
             </View>
             <Text className="font-montserrat-bold text-2xl text-white text-center mb-2">

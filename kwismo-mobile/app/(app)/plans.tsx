@@ -73,7 +73,7 @@ export default function PlansScreen() {
         <View className="px-5 pt-3 pb-4">
           <View className="p-4 rounded-3xl bg-brand-blue/10 dark:bg-brand-blue/20 border border-brand-blue/20">
             <View className="flex-row items-center mb-2">
-              <View className="w-10 h-10 rounded-2xl bg-brand-blue items-center justify-center mr-3 shadow-sm">
+              <View className="wx-10 hx-10 rounded-2xl bg-brand-blue items-center justify-center mr-3 shadow-sm">
                 <Icon name="solar:shield-star-bold" size={22} color="#FFFFFF" />
               </View>
               <View className="flex-1">

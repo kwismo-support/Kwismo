@@ -137,7 +137,7 @@ export function DataTable<T extends { id: string | number }>({
             <TouchableOpacity
               disabled={currentPage <= 1}
               onPress={handlePrev}
-              className={`w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 items-center justify-center ${
+              className={`wx-8 hx-8 rounded-lg border border-slate-200 dark:border-slate-700 items-center justify-center ${
                 currentPage <= 1 ? 'opacity-40' : ''
               }`}
             >
@@ -147,7 +147,7 @@ export function DataTable<T extends { id: string | number }>({
             <TouchableOpacity
               disabled={currentPage >= totalPages}
               onPress={handleNext}
-              className={`w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 items-center justify-center ${
+              className={`wx-8 hx-8 rounded-lg border border-slate-200 dark:border-slate-700 items-center justify-center ${
                 currentPage >= totalPages ? 'opacity-40' : ''
               }`}
             >

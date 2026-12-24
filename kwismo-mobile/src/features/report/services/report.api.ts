@@ -1,4 +1,5 @@
 import { ApiClient } from '../../../shared/services/apiClient';
+import i18next from 'i18next';
 import { offlineQueue } from '../../../shared/services/offlineQueue';
 
 export interface ReportPayload {
@@ -34,11 +35,11 @@ export const reportApi = {
         '/reports',
         'POST',
         body,
-        'Signalement enregistré hors-ligne. Il sera transmis au serveur dès le retour du réseau !'
+        i18next.t('msg.reportOfflineLong')
       );
       return {
         success: true,
-        message: 'Signalement sauvegardé hors-ligne',
+        message: i18next.t('msg.reportOffline'),
         data: {
           id: `offline-${Date.now()}`,
           user_id: 'me',

@@ -46,13 +46,13 @@ export default function NotificationDetailScreen() {
     try {
       const res = await notificationsApi.deleteNotification(params.id);
       if (res.success) {
-        toast.success('Notification supprimée.');
+        toast.success(t('msg.notifDeleted'));
         router.back();
       } else {
-        toast.error('Erreur lors de la suppression.');
+        toast.error(t('msg.deleteError'));
       }
     } catch {
-      toast.error('Erreur lors de la suppression.');
+      toast.error(t('msg.deleteError'));
     } finally {
       setDeleting(false);
     }
@@ -79,7 +79,7 @@ export default function NotificationDetailScreen() {
       <StatusBar style="light" />
 
       <HeaderBar
-        title="Détail de la notification"
+        title={t('msg.notifDetail')}
         showBack={true}
         onBack={() => router.back()}
         rightAction={

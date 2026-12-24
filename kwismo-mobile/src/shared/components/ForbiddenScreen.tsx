@@ -26,7 +26,7 @@ export const ForbiddenScreen: React.FC<ForbiddenScreenProps> = ({
   return (
     <View className="flex-1 items-center justify-center px-6 bg-white dark:bg-brand-darkBg">
       <View className="items-center p-7 rounded-3xl w-full">
-        <View className="w-18 h-18 rounded-full bg-amber-500/10 items-center justify-center mb-4">
+        <View className="wx-18 hx-18 rounded-full bg-amber-500/10 items-center justify-center mb-4">
           <Icon name="solar:lock-keyhole-minimalistic-bold" size={42} color="#FF9900" />
         </View>
 
@@ -41,7 +41,7 @@ export const ForbiddenScreen: React.FC<ForbiddenScreenProps> = ({
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={handleBack}
-          className="flex-row items-center h-11 px-6 rounded-xl mt-5 bg-brand-green"
+          className="flex-row items-center hx-11 px-6 rounded-xl mt-5 bg-brand-green"
         >
           <Icon name="solar:arrow-left-linear" size={18} color="#FFFFFF" className="mr-1.5" />
           <Text className="font-montserrat-bold text-sm text-white font-bold">{t('common.goBack')}</Text>

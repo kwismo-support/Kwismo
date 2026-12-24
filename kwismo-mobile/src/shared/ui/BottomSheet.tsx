@@ -14,7 +14,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ visible, onClose, chil
       <TouchableWithoutFeedback onPress={onClose}>
         <View className="flex-1 bg-black/50 justify-end">
           <TouchableWithoutFeedback>
-            <View className={`bg-white dark:bg-brand-cardDark rounded-t-3xl p-5 min-h-50 border-t border-slate-200 dark:border-slate-700/60 ${className}`}>
+            <View className={`bg-white dark:bg-brand-cardDark rounded-t-3xl p-5 min-hx-50 border-t border-slate-200 dark:border-slate-700/60 ${className}`}>
               {children}
             </View>
           </TouchableWithoutFeedback>

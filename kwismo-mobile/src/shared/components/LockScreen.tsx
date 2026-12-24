@@ -46,7 +46,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, biometricEnabl
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View className="items-center pt-15 pb-2">
-        <View className="w-16 h-16 rounded-full bg-brand-green items-center justify-center mb-2.5">
+        <View className="wx-16 hx-16 rounded-full bg-brand-green items-center justify-center mb-2.5">
           <Text className="text-xl font-headline-bold text-white font-bold">{initials}</Text>
         </View>
         <Text className="text-2xs font-regular tracking-widest text-slate-400 dark:text-slate-400 mb-0.5">

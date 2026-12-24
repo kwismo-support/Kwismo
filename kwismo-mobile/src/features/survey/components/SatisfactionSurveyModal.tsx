@@ -35,7 +35,7 @@ export function SatisfactionSurveyModal({
 
   const handleNextStep = () => {
     if (rating === 0) {
-      toast.info('Veuillez sélectionner au moins une étoile pour continuer.');
+      toast.info(t('msg.selectStar'));
       return;
     }
     setStep(2);
@@ -111,7 +111,7 @@ export function SatisfactionSurveyModal({
               <TouchableOpacity
                 activeOpacity={0.88}
                 onPress={handleNextStep}
-                className="w-full h-12 rounded-2xl bg-brand-orange justify-center items-center shadow-md shadow-brand-orange/30 mb-4"
+                className="w-full hx-12 rounded-2xl bg-brand-orange justify-center items-center shadow-md shadow-brand-orange/30 mb-4"
               >
                 <Text className="text-white text-base font-bold">{t('survey.next')}</Text>
               </TouchableOpacity>
@@ -146,7 +146,7 @@ export function SatisfactionSurveyModal({
                 activeOpacity={0.88}
                 disabled={isSubmitting}
                 onPress={handleFinish}
-                className="w-full h-12 rounded-2xl bg-brand-orange justify-center items-center shadow-md shadow-brand-orange/30 mb-4"
+                className="w-full hx-12 rounded-2xl bg-brand-orange justify-center items-center shadow-md shadow-brand-orange/30 mb-4"
               >
                 {isSubmitting ? (
                   <ActivityIndicator color="#FFFFFF" />

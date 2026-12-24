@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { callGuard } from '../services/callGuard';
 import i18next from 'i18next';
 import { env } from '../config/env';
 import { storage } from '../services/storage';
@@ -103,6 +104,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       user,
       rememberMe,
     });
+    callGuard.sync().catch(() => {});
   },
 
   logout: async () => {
@@ -118,6 +120,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       user: null,
       rememberMe: true,
     });
+    callGuard.sync().catch(() => {});
   },
 
   setUser: (user: User) => {

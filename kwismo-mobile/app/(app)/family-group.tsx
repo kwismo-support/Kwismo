@@ -107,7 +107,7 @@ export default function FamilyGroupScreen() {
         <View className="p-5 rounded-3xl bg-indigo-600 mb-5 shadow-sm">
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-2xl bg-white/20 items-center justify-center mr-3">
+              <View className="wx-10 hx-10 rounded-2xl bg-white/20 items-center justify-center mr-3">
                 <Icon name="solar:users-group-two-rounded-bold" size={22} color="#FFFFFF" />
               </View>
               <View>
@@ -128,7 +128,7 @@ export default function FamilyGroupScreen() {
           </View>
 
           {/* Barre de progression */}
-          <View className="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+          <View className="w-full hx-2 bg-white/20 rounded-full overflow-hidden">
             <View
               className="h-full bg-white rounded-full"
               style={{ width: `${Math.min(100, (familyMembers.length / Math.max(1, maxMembers)) * 100)}%` }}
@@ -162,7 +162,7 @@ export default function FamilyGroupScreen() {
               className="p-4 rounded-2xl border flex-row items-center justify-between bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800 shadow-sm"
             >
               <View className="flex-row items-center flex-1 pr-2">
-                <View className={`w-10 h-10 rounded-2xl items-center justify-center mr-3 ${
+                <View className={`wx-10 hx-10 rounded-2xl items-center justify-center mr-3 ${
                   member.role === 'admin' ? 'bg-amber-500/20' : 'bg-indigo-500/20'
                 }`}>
                   <Icon
@@ -246,7 +246,7 @@ export default function FamilyGroupScreen() {
                 onChangeText={setInviteName}
                 placeholder={t('subscriptions.family.namePlaceholder')}
                 placeholderTextColor="#94A3B8"
-                className="h-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-brand-darkBg text-slate-900 dark:text-white text-sm"
+                className="hx-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-brand-darkBg text-slate-900 dark:text-white text-sm"
               />
             </View>
 
@@ -260,7 +260,7 @@ export default function FamilyGroupScreen() {
                 placeholder={t('subscriptions.family.phonePlaceholder')}
                 placeholderTextColor="#94A3B8"
                 keyboardType="phone-pad"
-                className="h-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-brand-darkBg text-slate-900 dark:text-white text-sm"
+                className="hx-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-brand-darkBg text-slate-900 dark:text-white text-sm"
               />
             </View>
 

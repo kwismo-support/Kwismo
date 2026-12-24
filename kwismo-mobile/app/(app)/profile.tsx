@@ -132,7 +132,7 @@ export default function ProfileScreen() {
         <View className="p-4 rounded-2xl bg-white dark:bg-brand-cardDark border border-slate-100 dark:border-white/10 mb-4 shadow-sm">
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center">
-              <View className={`w-10 h-10 rounded-2xl items-center justify-center mr-3 ${
+              <View className={`wx-10 hx-10 rounded-2xl items-center justify-center mr-3 ${
                 currentPlan ? 'bg-emerald-500/15' : 'bg-slate-100 dark:bg-white/10'
               }`}>
                 <Icon
@@ -149,8 +149,8 @@ export default function ProfileScreen() {
                 </Text>
                 <Text className="text-[11px] text-slate-500 dark:text-slate-400">
                   {subStatus === 'active' || subStatus === 'expiring_soon'
-                    ? (i18n.language?.startsWith('en') ? `Active • ${daysLeft} days remaining` : `Actif • ${daysLeft} jours restants`)
-                    : (i18n.language?.startsWith('en') ? 'Limited protection' : 'Protection limitée')}
+                    ? t('msg.activeDays', { days: daysLeft })
+                    : t('msg.limitedProtection')}
                 </Text>
               </View>
             </View>
@@ -160,7 +160,7 @@ export default function ProfileScreen() {
               className="bg-brand-blue px-3 py-1.5 rounded-xl"
             >
               <Text className="text-[11px] font-bold text-white">
-                {currentPlan ? (i18n.language?.startsWith('en') ? 'Change' : 'Changer') : (i18n.language?.startsWith('en') ? 'Upgrade' : 'Booster')}
+                {currentPlan ? t('msg.change') : t('msg.upgrade')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -170,7 +170,7 @@ export default function ProfileScreen() {
             <View className="flex-row items-center">
               <Icon name="solar:phone-bold" size={13} color="#64748B" />
               <Text className="text-[11px] text-slate-500 dark:text-slate-400 ml-1.5 font-medium">
-                {i18n.language?.startsWith('en') ? `Quota: max ${maxNumbers} numbers` : `Quota : max ${maxNumbers} numéros`}
+                {t('msg.quota', { max: maxNumbers })}
               </Text>
             </View>
 

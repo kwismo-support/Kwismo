@@ -118,11 +118,11 @@ export default function LanguageSelectionScreen() {
             <TouchableOpacity
               activeOpacity={0.9}
               onPress={() => setDropdownOpen(!dropdownOpen)}
-              className="w-full h-13 h-[52px] bg-white dark:bg-brand-cardDark rounded-xl flex-row items-center justify-between px-5 border border-slate-200/60 dark:border-slate-700 shadow-md shadow-black/10 elevation-3"
+              className="w-full h-[52px] bg-white dark:bg-brand-cardDark rounded-xl flex-row items-center justify-between px-5 border border-slate-200/60 dark:border-slate-700 shadow-md shadow-black/10 elevation-3"
             >
               <View className="flex-row items-center">
                 {currentOption && (
-                  <View className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mr-3 border border-slate-200 dark:border-slate-700">
+                  <View className="wx-7 hx-7 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mr-3 border border-slate-200 dark:border-slate-700">
                     <Text className="text-[10px] font-bold text-slate-700 dark:text-slate-300">
                       {currentOption.code.toUpperCase()}
                     </Text>
@@ -158,7 +158,7 @@ export default function LanguageSelectionScreen() {
                       }`}
                     >
                       <View className="flex-row items-center">
-                        <View className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mr-3 border border-slate-200 dark:border-slate-700">
+                        <View className="wx-7 hx-7 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mr-3 border border-slate-200 dark:border-slate-700">
                           <Text className="text-[10px] font-bold text-slate-700 dark:text-slate-300">
                             {item.code.toUpperCase()}
                           </Text>
@@ -190,7 +190,7 @@ export default function LanguageSelectionScreen() {
                 <TouchableOpacity
                   activeOpacity={0.88}
                   onPress={handleContinue}
-                  className="w-full h-13 h-[52px] bg-brand-green rounded-xl flex-row items-center justify-center shadow-md shadow-brand-green/30 elevation-4"
+                  className="w-full h-[52px] bg-brand-green rounded-xl flex-row items-center justify-center shadow-md shadow-brand-green/30 elevation-4"
                 >
                   <Text className="font-semibold text-body-lg text-white">
                     {t('common.continue')}

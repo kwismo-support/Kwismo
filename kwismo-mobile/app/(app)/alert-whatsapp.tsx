@@ -43,9 +43,7 @@ export default function AlertWhatsappScreen() {
   const [step, setStep] = useState<Step>('select_contacts');
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [messageText, setMessageText] = useState(
-    'ALERTE : Mon compte WhatsApp a été piraté. Ne répondez à aucun message et ne validez aucun transfert d’argent provenant de ce numéro.'
-  );
+  const [messageText, setMessageText] = useState(() => t('msg.whatsappMessage'));
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -430,7 +428,7 @@ export default function AlertWhatsappScreen() {
               {t('whatsapp.broadcastingSub', { count: selectedCount })}
             </Text>
 
-            <View className="w-full max-w-[280px] h-2 bg-emerald-100 dark:bg-emerald-950 rounded-full overflow-hidden">
+            <View className="w-full max-w-[280px] hx-2 bg-emerald-100 dark:bg-emerald-950 rounded-full overflow-hidden">
               <View
                 style={{ width: `${progress}%` }}
                 className="h-full bg-brand-green rounded-full"

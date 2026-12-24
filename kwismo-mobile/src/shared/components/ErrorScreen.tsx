@@ -21,7 +21,7 @@ export const ErrorScreen: React.FC<ErrorScreenProps> = ({
   return (
     <View className="flex-1 items-center justify-center px-6 bg-white dark:bg-brand-darkBg">
       <View className="items-center p-7 rounded-3xl w-full">
-        <View className="w-18 h-18 rounded-full bg-red-500/10 items-center justify-center mb-4">
+        <View className="wx-18 hx-18 rounded-full bg-red-500/10 items-center justify-center mb-4">
           <Icon name="solar:danger-triangle-bold" size={42} color="#EF4444" />
         </View>
 
@@ -37,7 +37,7 @@ export const ErrorScreen: React.FC<ErrorScreenProps> = ({
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={onRetry}
-            className="flex-row items-center h-12 px-6 rounded-xl mt-5 bg-brand-green"
+            className="flex-row items-center hx-12 px-6 rounded-xl mt-5 bg-brand-green"
           >
             <Icon name="solar:restart-bold" size={18} color="#FFFFFF" className="mr-1.5" />
             <Text className="font-montserrat-bold text-sm text-white font-bold">

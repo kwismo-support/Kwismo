@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import i18next from 'i18next';
 import { callDetectionApi, CallLogItem } from '../services/callDetection.api';
 
 export function useCallDetection() {
@@ -17,7 +18,7 @@ export function useCallDetection() {
     {
       id: 'log-2',
       phone_number: '+237651222333',
-      caller_name: 'Numéro Inconnu',
+      caller_name: i18next.t('msg.callUnknown'),
       risk_score: 0.15,
       statut: 'securise',
       timestamp: new Date(Date.now() - 86400000).toISOString(),

@@ -1,4 +1,5 @@
 import { ApiClient, ApiResponse } from '../../../shared/services/apiClient';
+import i18next from 'i18next';
 import { offlineQueue } from '../../../shared/services/offlineQueue';
 
 export interface DeclareIncidentPayload {
@@ -42,7 +43,7 @@ export const whatsappApi = {
       await offlineQueue.enqueue('whatsapp_alert', '/whatsapp-alerts/incident', 'POST', payload);
       return {
         success: true,
-        message: 'Alerte enregistrée hors-ligne',
+        message: i18next.t('msg.alertOffline'),
         data: {
           id: `offline-inc-${Date.now()}`,
           compromise_incident_id: `offline-inc-${Date.now()}`,
@@ -68,7 +69,7 @@ export const whatsappApi = {
       await offlineQueue.enqueue('whatsapp_alert', '/whatsapp-alerts/broadcast', 'POST', payload);
       return {
         success: true,
-        message: 'Diffusion enregistrée hors-ligne',
+        message: i18next.t('msg.broadcastOffline'),
         data: {
           id: `offline-alert-${Date.now()}`,
           contenu: payload.contenu || '',

@@ -1,5 +1,6 @@
 // Utilitaire pour la construction et l'ouverture automatique des requêtes USSD Mobile Money
 import { Linking } from 'react-native';
+import i18next from 'i18next';
 
 export function buildUssdCode(provider: 'MTN' | 'ORANGE', recipient: string, amount: number): string {
   const cleanPhone = recipient.replace(/\s+/g, '');
@@ -16,6 +17,6 @@ export async function launchUssd(ussdCode: string) {
   if (canOpen) {
     await Linking.openURL(url);
   } else {
-    throw new Error('Impossible d ouvrir le composeur de numérotation USSD');
+    throw new Error(i18next.t('msg.ussdError'));
   }
 }

@@ -41,7 +41,7 @@ export function EmptyContactsState({
 
   return (
     <View className="py-12 px-6 items-center justify-center">
-      <View className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mb-3">
+      <View className="wx-16 hx-16 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mb-3">
         <Icon name="solar:users-group-rounded-linear" color="#94A3B8" size={32} />
       </View>
       <Text className="font-title text-base font-bold text-slate-900 dark:text-white text-center mb-1">

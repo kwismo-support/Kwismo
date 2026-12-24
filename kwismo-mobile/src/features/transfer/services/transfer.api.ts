@@ -1,4 +1,5 @@
 import { ApiClient } from '../../../shared/services/apiClient';
+import i18next from 'i18next';
 import { offlineQueue } from '../../../shared/services/offlineQueue';
 
 export interface PrepareTransactionPayload {
@@ -60,11 +61,11 @@ export const transferApi = {
         '/transactions/prepare',
         'POST',
         payload,
-        'Demande de transfert enregistrée hors-ligne. Elle sera synchronisée au retour de la connexion !'
+        i18next.t('msg.transferOfflineLong')
       );
       return {
         success: true,
-        message: 'Demande enregistrée hors-ligne',
+        message: i18next.t('msg.transferOffline'),
         data: {
           id: `offline-tx-${Date.now()}`,
           numero_id: payload.numero,

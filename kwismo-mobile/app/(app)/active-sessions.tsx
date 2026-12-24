@@ -195,7 +195,7 @@ export default function ActiveSessionsScreen() {
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={() => setConfirmModal((prev) => ({ ...prev, visible: false }))}
-                className="flex-1 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 items-center justify-center"
+                className="flex-1 hx-11 rounded-xl bg-slate-100 dark:bg-slate-800 items-center justify-center"
               >
                 <Text className="font-bold text-xs text-slate-700 dark:text-slate-300">
                   {t('common.cancel')}
@@ -208,7 +208,7 @@ export default function ActiveSessionsScreen() {
                   setConfirmModal((prev) => ({ ...prev, visible: false }));
                   confirmModal.onConfirm();
                 }}
-                className="flex-1 h-11 rounded-xl bg-red-500 items-center justify-center"
+                className="flex-1 hx-11 rounded-xl bg-red-500 items-center justify-center"
               >
                 <Text className="font-bold text-xs text-white">
                   {confirmModal.confirmText}

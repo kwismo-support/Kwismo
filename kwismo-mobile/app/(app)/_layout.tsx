@@ -8,6 +8,7 @@ import { syncDelta, processOutbox } from '@/shared/services/syncEngine';
 import { permissionManager } from '@/shared/services/permissionManager';
 import { GlobalPermissionGuardModal } from '@/shared/components/GlobalPermissionGuardModal';
 import { TabBar } from '@/shared/components/TabBar';
+import { callGuard } from '@/shared/services/callGuard';
 import { callListenerService } from '@/features/call-detection/services/callListenerService';
 import { PostCallPromptModal } from '@/features/reports/components/PostCallPromptModal';
 import { usePostCallStore } from '@/features/call-detection/store/postCallStore';
@@ -40,10 +41,9 @@ export default function AppLayout() {
   }, [pathname]);
 
   const refreshPermissions = useCallback(async () => {
-    const isDismissed = await storage.getItem('kwismo_perm_guard_dismissed');
     const res = await permissionManager.checkPermissions();
     setMissingPermissions(res.missingPermissions);
-    if (res.hasAll || res.missingPermissions.length === 0 || isDismissed === 'true' || dismissedGuard) {
+    if (res.hasAll || res.missingPermissions.length === 0 || dismissedGuard) {
       setShowPermissionModal(false);
     } else {
       setShowPermissionModal(true);
@@ -60,7 +60,9 @@ export default function AppLayout() {
       const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
         if (nextAppState === 'active') {
           refreshPermissions();
-          callListenerService.checkAndPromptRecentCall();
+          if (!callGuard.isAvailable()) {
+            callListenerService.checkAndPromptRecentCall();
+          }
         }
       });
 
@@ -94,13 +96,11 @@ export default function AppLayout() {
     const res = await permissionManager.requestAllPermissions();
     setMissingPermissions(res.missingPermissions);
     setDismissedGuard(true);
-    await storage.setItem('kwismo_perm_guard_dismissed', 'true');
     setShowPermissionModal(false);
   };
 
   const handleDismissGuard = async () => {
     setDismissedGuard(true);
-    await storage.setItem('kwismo_perm_guard_dismissed', 'true');
     setShowPermissionModal(false);
   };
 

@@ -158,7 +158,7 @@ export const PinPad: React.FC<PinPadProps> = ({
       {error ? (
         <Text className="text-xs mb-2 text-center text-red-500 font-medium">{error}</Text>
       ) : (
-        <View className="h-5 mb-2" />
+        <View className="hx-5 mb-2" />
       )}
 
       {loading && <ActivityIndicator color="#25B46E" className="mb-3" />}

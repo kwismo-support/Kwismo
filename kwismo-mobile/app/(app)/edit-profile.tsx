@@ -334,7 +334,7 @@ export default function EditProfileScreen() {
                     handleVerifyOtpAndSave(val);
                   }
                 }}
-                className="h-14 bg-slate-100 dark:bg-brand-cardDark rounded-2xl text-center text-2xl font-bold tracking-widest text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
+                className="hx-14 bg-slate-100 dark:bg-brand-cardDark rounded-2xl text-center text-2xl font-bold tracking-widest text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
                 placeholder="000000"
                 placeholderTextColor="#94A3B8"
               />
@@ -344,7 +344,7 @@ export default function EditProfileScreen() {
               activeOpacity={0.8}
               onPress={() => handleVerifyOtpAndSave()}
               disabled={otpLoading}
-              className="w-full h-12 rounded-2xl bg-brand-green items-center justify-center flex-row"
+              className="w-full hx-12 rounded-2xl bg-brand-green items-center justify-center flex-row"
             >
               {otpLoading ? (
                 <ActivityIndicator color="#FFFFFF" size="small" />

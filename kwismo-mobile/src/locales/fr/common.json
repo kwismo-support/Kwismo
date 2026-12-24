@@ -279,13 +279,17 @@
     "free": "Gratuit",
     "deleteAccountConfirmTitle": "Supprimer le compte",
     "deleteAccountConfirmMessage": "Êtes-vous sûr de vouloir supprimer définitivement votre compte et vos données personnelles ? Cette action est irréversible.",
-    "delete": "Supprimer",
     "backToLogin": "Retour à la connexion",
     "days": "jours",
     "day": "jour",
     "numbers": "numéros",
     "number": "numéro",
     "members": "personnes",
-    "member": "personne"
+    "member": "personne",
+    "close": "Fermer",
+    "lastUpdated": "Dernière mise à jour",
+    "compromised": "Compromis",
+    "reported": "Signalé",
+    "incomingCall": "Appel entrant"
   }
 }

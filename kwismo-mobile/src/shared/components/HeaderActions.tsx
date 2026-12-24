@@ -58,7 +58,7 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
             color={iconColor}
           />
           {hasUnread && (
-            <View className="absolute top-0.5 right-0.5 min-w-[16px] h-4 rounded-full bg-red-500 items-center justify-center px-1">
+            <View className="absolute top-0.5 right-0.5 min-w-[16px] hx-4 rounded-full bg-red-500 items-center justify-center px-1">
               <Text className="font-montserrat-bold text-[9px] text-white font-bold">
                 {finalUnreadCount > 99 ? '99+' : finalUnreadCount}
               </Text>

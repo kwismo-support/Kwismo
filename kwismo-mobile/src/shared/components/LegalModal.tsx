@@ -70,7 +70,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             </Text>
             {docLastUpdated ? (
               <Text className="text-3xs font-medium text-slate-400 dark:text-slate-400 mt-0.5">
-                {t('common.lastUpdated') || 'Dernière mise à jour'} : {docLastUpdated}
+                {t('common.lastUpdated')} : {docLastUpdated}
               </Text>
             ) : null}
           </View>

@@ -58,7 +58,7 @@ export default function SurveyScreen() {
           <TouchableOpacity
             activeOpacity={0.88}
             onPress={() => setModalVisible(true)}
-            className="w-full h-12 rounded-2xl bg-brand-orange justify-center items-center shadow-md shadow-brand-orange/30"
+            className="w-full hx-12 rounded-2xl bg-brand-orange justify-center items-center shadow-md shadow-brand-orange/30"
           >
             <Text className="text-white text-base font-bold">{t('survey.openSurvey')}</Text>
           </TouchableOpacity>

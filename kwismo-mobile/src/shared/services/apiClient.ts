@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { storage } from './storage';
 import { toast } from '../store/toastStore';
 import { useAuthStore } from '../store/authStore';
+import { callGuard } from './callGuard';
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -63,6 +64,7 @@ export class ApiClient {
           token: newAccessToken,
           refreshToken: newRefreshToken || storedRefreshToken,
         });
+        callGuard.sync().catch(() => {});
         return newAccessToken;
       }
     } catch {

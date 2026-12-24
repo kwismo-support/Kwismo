@@ -76,7 +76,7 @@ export function PostCallPromptModal({
         <View className="rounded-t-3xl p-6 pb-9 bg-white dark:bg-brand-darkBg border-t border-slate-200 dark:border-slate-800 shadow-2xl">
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-full bg-amber-100 dark:bg-slate-800 items-center justify-center mr-3">
+              <View className="wx-10 hx-10 rounded-full bg-amber-100 dark:bg-slate-800 items-center justify-center mr-3">
                 <Icon name="solar:phone-calling-rounded-bold" color="#F97316" size={22} />
               </View>
               <Text className="font-bold text-base text-slate-900 dark:text-white">
@@ -96,7 +96,7 @@ export function PostCallPromptModal({
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={onDismiss}
-              className="flex-1 h-12 rounded-xl border border-slate-200 dark:border-slate-700 items-center justify-center bg-slate-50 dark:bg-brand-cardDark"
+              className="flex-1 hx-12 rounded-xl border border-slate-200 dark:border-slate-700 items-center justify-center bg-slate-50 dark:bg-brand-cardDark"
             >
               <Text className="font-bold text-sm text-slate-700 dark:text-slate-300">
                 {t('postCall.ignore')}
@@ -106,7 +106,7 @@ export function PostCallPromptModal({
             <TouchableOpacity
               activeOpacity={0.88}
               onPress={() => onReport(phoneNumber)}
-              className="flex-1 h-12 rounded-xl bg-orange-500 items-center justify-center shadow-md shadow-orange-500/30"
+              className="flex-1 hx-12 rounded-xl bg-orange-500 items-center justify-center shadow-md shadow-orange-500/30"
             >
               <Text className="font-bold text-sm text-white">{t('postCall.reportCall')}</Text>
             </TouchableOpacity>
