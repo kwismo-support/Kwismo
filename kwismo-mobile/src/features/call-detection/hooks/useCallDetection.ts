@@ -1,9 +1,10 @@
 import { useState, useCallback } from 'react';
+import { callGuard } from '@/shared/services/callGuard';
 import i18next from 'i18next';
 import { callDetectionApi, CallLogItem } from '../services/callDetection.api';
 
 export function useCallDetection() {
-  const [isEnabled, setIsEnabled] = useState(true);
+  const [isEnabled, setIsEnabled] = useState(() => (callGuard.isAvailable() ? callGuard.isEnabled() : true));
   const [activeIncomingCall, setActiveIncomingCall] = useState<CallLogItem | null>(null);
   const [callHistory, setCallHistory] = useState<CallLogItem[]>([
     {
@@ -28,7 +29,10 @@ export function useCallDetection() {
   const [loading, setLoading] = useState(false);
 
   const toggleProtection = useCallback(() => {
-    setIsEnabled((prev) => !prev);
+    setIsEnabled((prev) => {
+      callGuard.setEnabled(!prev);
+      return !prev;
+    });
   }, []);
 
   const simulateIncomingCall = useCallback(async (phoneNumber: string = '+237699998888') => {

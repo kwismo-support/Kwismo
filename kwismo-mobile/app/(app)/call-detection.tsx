@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useCallDetection } from '@/features/call-detection/hooks/useCallDetection';
 import { CallWarningModal } from '@/features/call-detection/components/CallWarningModal';
 import { CustomSwitch } from '@/shared/ui/CustomSwitch';
+import { callGuard } from '@/shared/services/callGuard';
 
 export default function CallDetectionScreen() {
   const router = useRouter();
@@ -84,6 +85,25 @@ export default function CallDetectionScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {callGuard.isAvailable() && (
+        <View className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 mb-5 border border-slate-200 dark:border-slate-700/60">
+          <Text className="text-base font-bold text-slate-900 dark:text-white mb-1.5">{t('callDetection.nativeTestTitle')}</Text>
+          <Text className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-4">{t('callDetection.nativeTestDesc')}</Text>
+          <TouchableOpacity
+            className="hx-12 bg-red-600 rounded-xl px-4 flex-row justify-center items-center mb-3"
+            onPress={() => { if (!callGuard.canDrawOverlays()) { callGuard.openOverlaySettings(); return; } callGuard.simulate('threat', simNumber); }}
+          >
+            <Text className="text-white font-bold text-2xs">{t('callDetection.nativeTestThreat')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="hx-12 bg-brand-orange rounded-xl px-4 flex-row justify-center items-center"
+            onPress={() => { if (!callGuard.canDrawOverlays()) { callGuard.openOverlaySettings(); return; } callGuard.simulate('ended', simNumber); }}
+          >
+            <Text className="text-white font-bold text-2xs">{t('callDetection.nativeTestEnded')}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 mb-5 border border-slate-200 dark:border-slate-700/60">
         <Text className="text-base font-bold text-slate-900 dark:text-white mb-1.5">{t('callDetection.historyTitle')}</Text>

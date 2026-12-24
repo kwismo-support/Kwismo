@@ -395,7 +395,12 @@
     "descScam": "Ce numéro est identifié comme frauduleux dans le registre KWISMO. Ne communiquez aucun code OTP ni mot de passe.",
     "descWarning": "Ce numéro présente un niveau de risque modéré. Soyez vigilant lors de votre conversation.",
     "reportNumber": "Signaler ce Numéro",
-    "ignoreContinue": "Ignorer & Continuer"
+    "ignoreContinue": "Ignorer & Continuer",
+    "nativeTestTitle": "Aperçu de l'alerte hors application",
+    "nativeTestDesc": "Affiche la vraie carte qui apparaît par-dessus les autres applications, comme lors d'un appel réel.",
+    "nativeTestThreat": "Aperçu : alerte pendant l'appel",
+    "nativeTestEnded": "Aperçu : carte après l'appel",
+    "overlayMissing": "Autorisez l'affichage par-dessus les autres applications pour voir l'aperçu."
   },
   "survey": {
     "title": "Enquête de satisfaction",
