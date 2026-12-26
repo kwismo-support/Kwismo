@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@iconify/react';
 
-/** Page publique affichée par SasPay après paiement (ne contient aucune donnée sensible). */
+/** Page publique affichée après paiement (ne contient aucune donnée sensible). */
 export default function PaymentReturnPage() {
   const { t } = useTranslation('admin');
   return (
