@@ -14,7 +14,7 @@ interface SubscriptionStoreState extends UserSubscriptionState {
   loading: boolean;
   fetchPlans: () => Promise<void>;
   fetchUserSubscription: () => Promise<void>;
-  activatePlanLocally: (plan: SubscriptionPlanItem) => Promise<void>;
+  activatePlanLocally: (plan: SubscriptionPlanItem, expirationIso?: string | null) => Promise<void>;
   addFamilyMemberLocally: (name: string, phoneNumber: string) => Promise<boolean>;
   removeFamilyMemberLocally: (id: string) => Promise<void>;
   computeStatus: (expirationDateStr?: string | null) => { status: SubscriptionStatus; daysLeft: number };
@@ -89,20 +89,20 @@ export const useSubscriptionStore = create<SubscriptionStoreState>((set, get) =>
 
       // 2. Tenter de rafraîchir depuis le serveur
       const serverSub = await subscriptionsApi.getUserSubscription();
-      if (serverSub) {
-        const { status, daysLeft } = calculateStatusAndDays(serverSub.expirationDate);
-        const updated = { ...serverSub, status, daysLeft };
-        set(updated);
-        await storage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      if (serverSub?.active && serverSub.planCode) {
+        const plan = get().availablePlans.find((p) => p.code === serverSub.planCode);
+        if (plan) await get().activatePlanLocally(plan, serverSub.expirationDate);
       }
     } catch {
       // Conserver les données locales
     }
   },
 
-  activatePlanLocally: async (plan: SubscriptionPlanItem) => {
+  activatePlanLocally: async (plan: SubscriptionPlanItem, expirationIso?: string | null) => {
     const now = new Date();
-    const expDate = new Date(now.getTime() + plan.duree_jours * 24 * 60 * 60 * 1000);
+    const expDate = expirationIso
+      ? new Date(expirationIso)
+      : new Date(now.getTime() + plan.duree_jours * 24 * 60 * 60 * 1000);
     const { status, daysLeft } = calculateStatusAndDays(expDate.toISOString());
 
     const isFamily = plan.max_membres > 1;

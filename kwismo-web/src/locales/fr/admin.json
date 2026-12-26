@@ -783,5 +783,50 @@
     "statReadRate": "Taux de lecture",
     "statPushOk": "Push envoyés",
     "statPushFail": "Push en échec"
+  },
+  "payments": {
+    "pageTitle": "Paiement SasPay",
+    "pageSubtitle": "Moyen de paiement unique de Kwismo. Les clés sont chiffrées en base et ne sont jamais réaffichées.",
+    "configured": "Configuré",
+    "notConfigured": "Non configuré",
+    "env": {
+      "live": "Production (LIVE)",
+      "sandbox": "Test (SANDBOX)"
+    },
+    "apiKey": "Clé API secrète SasPay",
+    "apiKeyHelp": "Commence par sk_live_ (production) ou sk_test_ (test). Laisser vide pour conserver la clé actuelle.",
+    "webhookSecret": "Secret de signature du webhook",
+    "webhookSecretHelp": "« signing_secret » donné par SasPay à la création du webhook. Laisser vide pour conserver l'actuel.",
+    "currency": "Devise (code ISO)",
+    "returnUrl": "URL de retour après paiement (https)",
+    "webhookUrl": "URL du webhook à déclarer chez SasPay",
+    "webhookUrlHelp": "Copiez cette adresse dans SasPay > Webhooks, événements transaction.success / transaction.failed / transaction.cancelled.",
+    "save": "Enregistrer",
+    "test": "Tester la connexion",
+    "reset": "Effacer la configuration",
+    "saved": "Configuration enregistrée (chiffrée).",
+    "testOk": "Connexion SasPay réussie.",
+    "testFail": "Connexion refusée : vérifiez la clé API.",
+    "resetDone": "Configuration effacée.",
+    "resetTitle": "Effacer la configuration ?",
+    "resetMsg": "Les paiements seront impossibles tant qu'une nouvelle clé n'est pas enregistrée.",
+    "copied": "Copié.",
+    "genericError": "Une erreur est survenue.",
+    "recent": "Paiements récents",
+    "empty": "Aucun paiement.",
+    "colDate": "Date",
+    "colPlan": "Formule",
+    "colAmount": "Montant",
+    "colEnv": "Environnement",
+    "colStatus": "Statut",
+    "status": {
+      "pending": "En attente",
+      "success": "Payé",
+      "failed": "Échoué",
+      "cancelled": "Annulé",
+      "expired": "Expiré"
+    },
+    "returnTitle": "Paiement reçu",
+    "returnBody": "Vous pouvez fermer cette page et retourner dans l'application Kwismo. Votre abonnement sera activé dans quelques instants."
   }
 }

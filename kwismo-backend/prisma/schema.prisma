@@ -48,6 +48,8 @@ model User {
   notifications       Notification[]
   feedbacks           Feedback[]
   pushTokens          PushToken[]
+  payments            Payment[]
+  subscriptions       UserSubscription[]
 
   @@index([roleId])
   @@index([partnerId])
@@ -585,3 +587,53 @@ model SubscriptionPlan {
 }
 
 
+
+// ---------------------------------------------------------------------------
+// Paiement SasPay (config chiffree, paiements, abonnements)
+// ---------------------------------------------------------------------------
+
+/// Config SasPay : `secretsEnc` = JSON chiffre (Fernet) contenant api_key et webhook_secret.
+model PaymentConfig {
+  id         String   @id @default("saspay")
+  secretsEnc String?
+  currency   String   @default("XAF")
+  returnUrl  String?
+  updatedBy  String?
+  updatedAt  DateTime @updatedAt
+}
+
+model Payment {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  planId         String
+  planCode       String
+  montant        Int
+  devise         String    @default("XAF")
+  statut         String    @default("pending") // pending | success | failed | cancelled | expired
+  sessionId      String?   @unique
+  checkoutUrl    String?
+  transactionRef String?
+  environnement  String?   // live | sandbox
+  dateCreation   DateTime  @default(now())
+  datePaiement   DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([statut])
+}
+
+model UserSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  planId    String
+  planCode  String
+  statut    String   @default("active") // active | expired
+  dateDebut DateTime
+  dateFin   DateTime
+  paymentId String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

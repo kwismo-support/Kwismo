@@ -40,6 +40,7 @@ from app.modules.notifications.router import router as notifications_router
 from app.modules.numbers.router import router as numbers_router
 from app.modules.partners.router import router as partners_router
 from app.modules.plans.router import router as plans_router
+from app.modules.payments.router import router as payments_router
 from app.modules.reports.router import router as reports_router
 from app.modules.settings.router import router as settings_router
 from app.modules.surveys.router import router as surveys_router
@@ -226,6 +227,7 @@ for router in (
     settings_router,
     ai_gateway_router,
     plans_router,
+    payments_router,
 ):
     app.include_router(router, prefix="/api/v1")
 

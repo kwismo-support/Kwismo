@@ -797,5 +797,50 @@
     "statReadRate": "Read rate",
     "statPushOk": "Push sent",
     "statPushFail": "Push failed"
+  },
+  "payments": {
+    "pageTitle": "SasPay payment",
+    "pageSubtitle": "Kwismo's single payment method. Keys are encrypted in the database and never displayed again.",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "env": {
+      "live": "Production (LIVE)",
+      "sandbox": "Test (SANDBOX)"
+    },
+    "apiKey": "SasPay secret API key",
+    "apiKeyHelp": "Starts with sk_live_ (production) or sk_test_ (test). Leave empty to keep the current key.",
+    "webhookSecret": "Webhook signing secret",
+    "webhookSecretHelp": "\"signing_secret\" provided by SasPay when the webhook is created. Leave empty to keep the current one.",
+    "currency": "Currency (ISO code)",
+    "returnUrl": "Return URL after payment (https)",
+    "webhookUrl": "Webhook URL to register at SasPay",
+    "webhookUrlHelp": "Copy this address into SasPay > Webhooks, events transaction.success / transaction.failed / transaction.cancelled.",
+    "save": "Save",
+    "test": "Test connection",
+    "reset": "Clear configuration",
+    "saved": "Configuration saved (encrypted).",
+    "testOk": "SasPay connection successful.",
+    "testFail": "Connection refused: check the API key.",
+    "resetDone": "Configuration cleared.",
+    "resetTitle": "Clear the configuration?",
+    "resetMsg": "Payments will be impossible until a new key is saved.",
+    "copied": "Copied.",
+    "genericError": "Something went wrong.",
+    "recent": "Recent payments",
+    "empty": "No payments.",
+    "colDate": "Date",
+    "colPlan": "Plan",
+    "colAmount": "Amount",
+    "colEnv": "Environment",
+    "colStatus": "Status",
+    "status": {
+      "pending": "Pending",
+      "success": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "returnTitle": "Payment received",
+    "returnBody": "You can close this page and go back to the Kwismo app. Your subscription will be activated in a moment."
   }
 }

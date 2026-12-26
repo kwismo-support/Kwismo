@@ -30,6 +30,8 @@ SENSITIVE_PATHS = {
     ("DELETE", "/roles"),
     ("DELETE", "/access-rights"),
     ("DELETE", "/devices"),
+    ("PUT", "/admin/payment-settings"),
+    ("DELETE", "/admin/payment-settings"),
 }
 
 

@@ -46,7 +46,8 @@
     "myPortal": "Portail Utilisateur",
     "plans": "Tarifs & Formules",
     "settings": "Paramètres",
-    "campaigns": "Campagnes"
+    "campaigns": "Campagnes",
+    "payments": "Paiement SasPay"
   },
   "roles": {
     "admin": "Super Administrateur",

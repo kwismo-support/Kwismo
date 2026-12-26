@@ -1,6 +1,6 @@
 import { apiClient } from '@/shared/services/apiClient';
 import i18next from 'i18next';
-import type { SubscriptionPlanItem, UserSubscriptionState, FamilyMemberItem } from '../types/subscription.types';
+import type { SubscriptionPlanItem, FamilyMemberItem } from '../types/subscription.types';
 
 export const subscriptionsApi = {
   // Récupérer les formules actives configurées par l'administrateur
@@ -12,34 +12,31 @@ export const subscriptionsApi = {
     return [];
   },
 
-  // Récupérer l'état actuel de l'abonnement de l'utilisateur
-  getUserSubscription: async (): Promise<UserSubscriptionState | null> => {
+  // Abonnement actif côté serveur (source de vérité : paiement SasPay vérifié)
+  getUserSubscription: async (): Promise<{ active: boolean; planCode: string | null; expirationDate: string | null } | null> => {
     const res = await apiClient.get('/subscriptions/me');
     if (res.success && res.data) {
-      return res.data;
+      return { active: !!res.data.active, planCode: res.data.plan_code ?? null, expirationDate: res.data.date_fin ?? null };
     }
     return null;
   },
 
-  // Simuler ou exécuter la souscription / paiement Mobile Money
-  subscribe: async (payload: {
-    plan_id: string;
-    operator: 'orange_money' | 'mtn_momo' | 'wave' | 'card';
-    phone_number: string;
-  }): Promise<{ success: boolean; message: string; transactionId?: string; ussdCode?: string }> => {
-    const res = await apiClient.post('/subscriptions/subscribe', payload);
-    if (res.success) {
-      return {
-        success: true,
-        message: res.message || i18next.t('msg.subscriptionOk'),
-        transactionId: res.data?.transaction_id,
-        ussdCode: res.data?.ussd_code,
-      };
+  // Démarre un paiement SasPay : renvoie l'URL de la page de paiement hébergée
+  subscribe: async (planId: string): Promise<{ success: boolean; message: string; paymentId?: string; checkoutUrl?: string }> => {
+    const res = await apiClient.post('/subscriptions/subscribe', { plan_id: planId });
+    if (res.success && res.data?.checkout_url) {
+      return { success: true, message: '', paymentId: res.data.payment_id, checkoutUrl: res.data.checkout_url };
     }
-    return {
-      success: false,
-      message: res.message || i18next.t('msg.transactionFailed'),
-    };
+    return { success: false, message: res.message || i18next.t('msg.transactionFailed') };
+  },
+
+  // Statut d'un paiement (vérifié côté serveur auprès de SasPay)
+  verifyPayment: async (paymentId: string): Promise<{ statut: 'pending' | 'success' | 'failed' | 'cancelled' | 'expired'; dateFin?: string | null } | null> => {
+    const res = await apiClient.get(`/subscriptions/payments/${paymentId}`);
+    if (res.success && res.data) {
+      return { statut: res.data.statut, dateFin: res.data.date_fin };
+    }
+    return null;
   },
 
   // Gestion des membres du Pack Famille

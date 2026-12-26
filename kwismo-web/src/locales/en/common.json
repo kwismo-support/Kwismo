@@ -46,7 +46,8 @@
     "myPortal": "User Portal",
     "plans": "Plans & Pricing",
     "settings": "Settings",
-    "campaigns": "Campaigns"
+    "campaigns": "Campaigns",
+    "payments": "SasPay payment"
   },
   "roles": {
     "admin": "Super Administrator",

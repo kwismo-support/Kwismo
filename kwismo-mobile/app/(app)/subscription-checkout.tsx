@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   Modal,
   Alert,
+  AppState,
+  Linking,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,10 +17,11 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/shared/ui/Icon';
 import { HeaderBar } from '@/shared/components/HeaderBar';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
-import { useAuthStore } from '@/shared/store/authStore';
 import { useSubscriptionStore } from '@/features/subscriptions/store/subscriptionStore';
+import { subscriptionsApi } from '@/features/subscriptions/services/subscriptions.api';
 
-type PaymentMethod = 'orange_money' | 'mtn_momo' | 'wave' | 'ussd';
+const POLL_MS = 4000;
+const POLL_MAX_MS = 10 * 60 * 1000;
 
 export default function SubscriptionCheckoutScreen() {
   const router = useRouter();
@@ -30,14 +32,58 @@ export default function SubscriptionCheckoutScreen() {
   const params = useLocalSearchParams<{ planId: string }>();
 
   const { availablePlans, activatePlanLocally } = useSubscriptionStore();
-  const { user } = useAuthStore();
 
   const selectedPlan = availablePlans.find((p) => p.id === params.planId) || availablePlans[0];
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('orange_money');
-  const [phoneNumber, setPhoneNumber] = useState(user?.phone || (user as any)?.phoneNumber || '');
   const [loading, setLoading] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [successModalVisible, setSuccessModalVisible] = useState(false);
+  const paymentIdRef = useRef<string | null>(null);
+  const startedAtRef = useRef(0);
+  const doneRef = useRef(false);
+
+  // Vérifie le paiement auprès du serveur (qui interroge SasPay). Retourne true si terminé.
+  const checkPayment = useCallback(async (): Promise<boolean> => {
+    const id = paymentIdRef.current;
+    if (!id || doneRef.current || !selectedPlan) return doneRef.current;
+    const res = await subscriptionsApi.verifyPayment(id);
+    if (!res) return false;
+    if (res.statut === 'success') {
+      doneRef.current = true;
+      setWaiting(false);
+      await activatePlanLocally(selectedPlan, res.dateFin);
+      setSuccessModalVisible(true);
+      return true;
+    }
+    if (res.statut === 'failed' || res.statut === 'cancelled' || res.statut === 'expired') {
+      doneRef.current = true;
+      setWaiting(false);
+      paymentIdRef.current = null;
+      Alert.alert(t('subscriptions.checkout.errorTitle'), t('subscriptions.checkout.paymentNotCompleted'));
+      return true;
+    }
+    return false;
+  }, [selectedPlan, activatePlanLocally, t]);
+
+  // Sondage tant qu'on attend la confirmation, + vérification immédiate au retour dans l'app.
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => {
+      if (Date.now() - startedAtRef.current > POLL_MAX_MS) {
+        setWaiting(false);
+        return;
+      }
+      checkPayment().catch(() => {});
+    }, POLL_MS);
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') checkPayment().catch(() => {});
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [waiting, checkPayment]);
 
   if (!selectedPlan) {
     return (
@@ -48,24 +94,21 @@ export default function SubscriptionCheckoutScreen() {
   }
 
   const handlePay = async () => {
-    if (!phoneNumber.trim()) {
-      Alert.alert(
-        t('subscriptions.checkout.phoneRequiredTitle'),
-        t('subscriptions.checkout.phoneRequiredDesc')
-      );
-      return;
-    }
-
     setLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      await activatePlanLocally(selectedPlan);
-      setSuccessModalVisible(true);
+      const res = await subscriptionsApi.subscribe(selectedPlan.id);
+      if (!res.success || !res.checkoutUrl || !res.paymentId) {
+        Alert.alert(t('subscriptions.checkout.errorTitle'), res.message || t('subscriptions.checkout.errorDesc'));
+        return;
+      }
+      paymentIdRef.current = res.paymentId;
+      doneRef.current = false;
+      startedAtRef.current = Date.now();
+      setCheckoutUrl(res.checkoutUrl);
+      setWaiting(true);
+      await Linking.openURL(res.checkoutUrl);
     } catch (err: any) {
-      Alert.alert(
-        t('subscriptions.checkout.errorTitle'),
-        err.message || t('subscriptions.checkout.errorDesc')
-      );
+      Alert.alert(t('subscriptions.checkout.errorTitle'), err?.message || t('subscriptions.checkout.errorDesc'));
     } finally {
       setLoading(false);
     }
@@ -141,133 +184,61 @@ export default function SubscriptionCheckoutScreen() {
           </View>
         </View>
 
-        {/* Choix du moyen de paiement */}
-        <Text className="text-xs font-bold uppercase tracking-wider mb-3 px-1 text-slate-600 dark:text-slate-400">
-          {t('subscriptions.checkout.chooseOperator')}
-        </Text>
-
-        <View className="gap-2.5 mb-5">
-          {/* Orange Money */}
-          <TouchableOpacity
-            onPress={() => setPaymentMethod('orange_money')}
-            activeOpacity={0.8}
-            className={`flex-row items-center p-4 rounded-2xl border ${
-              paymentMethod === 'orange_money'
-                ? 'bg-orange-500/10 border-orange-500'
-                : 'bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <View className="wx-10 hx-10 rounded-xl bg-orange-500 items-center justify-center mr-3">
-              <Icon name="solar:wallet-money-bold" size={20} color="#FFFFFF" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-slate-900 dark:text-white">
-                Orange Money
-              </Text>
-              <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-                {t('subscriptions.checkout.orangeNotice')}
-              </Text>
-            </View>
-            <View className={`wx-5 hx-5 rounded-full border items-center justify-center ${
-              paymentMethod === 'orange_money' ? 'border-orange-500 bg-orange-500' : 'border-slate-300 dark:border-slate-600'
-            }`}>
-              {paymentMethod === 'orange_money' && <View className="wx-2 hx-2 rounded-full bg-white" />}
-            </View>
-          </TouchableOpacity>
-
-          {/* MTN Mobile Money */}
-          <TouchableOpacity
-            onPress={() => setPaymentMethod('mtn_momo')}
-            activeOpacity={0.8}
-            className={`flex-row items-center p-4 rounded-2xl border ${
-              paymentMethod === 'mtn_momo'
-                ? 'bg-amber-500/10 border-amber-500'
-                : 'bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <View className="wx-10 hx-10 rounded-xl bg-amber-500 items-center justify-center mr-3">
-              <Icon name="solar:card-send-bold" size={20} color="#FFFFFF" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-slate-900 dark:text-white">
-                MTN MoMo
-              </Text>
-              <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-                {t('subscriptions.checkout.mtnNotice')}
-              </Text>
-            </View>
-            <View className={`wx-5 hx-5 rounded-full border items-center justify-center ${
-              paymentMethod === 'mtn_momo' ? 'border-amber-500 bg-amber-500' : 'border-slate-300 dark:border-slate-600'
-            }`}>
-              {paymentMethod === 'mtn_momo' && <View className="wx-2 hx-2 rounded-full bg-white" />}
-            </View>
-          </TouchableOpacity>
-
-          {/* Code USSD Direct */}
-          <TouchableOpacity
-            onPress={() => setPaymentMethod('ussd')}
-            activeOpacity={0.8}
-            className={`flex-row items-center p-4 rounded-2xl border ${
-              paymentMethod === 'ussd'
-                ? 'bg-indigo-500/10 border-indigo-500'
-                : 'bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800'
-            }`}
-          >
-            <View className="wx-10 hx-10 rounded-xl bg-indigo-600 items-center justify-center mr-3">
-              <Icon name="solar:hashtag-square-bold" size={20} color="#FFFFFF" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-slate-900 dark:text-white">
-                {t('subscriptions.checkout.ussdTitle')}
-              </Text>
-              <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-                {t('subscriptions.checkout.ussdNotice')}
-              </Text>
-            </View>
-            <View className={`wx-5 hx-5 rounded-full border items-center justify-center ${
-              paymentMethod === 'ussd' ? 'border-indigo-500 bg-indigo-500' : 'border-slate-300 dark:border-slate-600'
-            }`}>
-              {paymentMethod === 'ussd' && <View className="wx-2 hx-2 rounded-full bg-white" />}
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Numéro de téléphone payeur */}
-        <View className="mb-6">
-          <Text className="text-xs font-bold uppercase tracking-wider mb-2 px-1 text-slate-600 dark:text-slate-400">
-            {t('subscriptions.checkout.payerPhone')}
-          </Text>
-          <View className="flex-row items-center px-4 py-3 rounded-2xl border bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800">
-            <Icon name="solar:phone-bold" size={18} color="#64748B" />
-            <TextInput
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-              placeholder={t('subscriptions.checkout.phonePlaceholder')}
-              placeholderTextColor="#94A3B8"
-              keyboardType="phone-pad"
-              className="flex-1 ml-2 text-sm font-medium text-slate-900 dark:text-white"
-            />
+        {/* Paiement sécurisé SasPay */}
+        <View className="flex-row items-center p-4 rounded-2xl border mb-5 bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800">
+          <View className="wx-10 hx-10 rounded-xl bg-brand-blue items-center justify-center mr-3">
+            <Icon name="solar:shield-check-bold" size={20} color="#FFFFFF" />
+          </View>
+          <View className="flex-1">
+            <Text className="text-sm font-bold text-slate-900 dark:text-white">
+              {t('subscriptions.checkout.securePayTitle')}
+            </Text>
+            <Text className="text-[11px] text-slate-500 dark:text-slate-400">
+              {t('subscriptions.checkout.securePayDesc')}
+            </Text>
           </View>
         </View>
 
-        {/* Bouton de confirmation */}
-        <TouchableOpacity
-          onPress={handlePay}
-          disabled={loading}
-          activeOpacity={0.8}
-          className="w-full py-4 rounded-2xl bg-brand-blue items-center justify-center flex-row shadow-md shadow-brand-blue/30"
-        >
-          {loading ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <>
-              <Icon name="solar:lock-check-bold" size={18} color="#FFFFFF" />
-              <Text className="text-sm font-bold text-white ml-2">
-                {t('subscriptions.checkout.payButton', { price: selectedPlan.prix_fcfa.toLocaleString('fr-FR') })}
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
+        {waiting ? (
+          <View className="items-center mb-4">
+            <ActivityIndicator size="small" color="#2563EB" />
+            <Text className="text-xs text-center mt-3 text-slate-600 dark:text-slate-300">
+              {t('subscriptions.checkout.waiting')}
+            </Text>
+            <TouchableOpacity
+              onPress={() => checkoutUrl && Linking.openURL(checkoutUrl)}
+              activeOpacity={0.8}
+              className="mt-4 w-full hx-12 rounded-2xl border border-brand-blue items-center justify-center"
+            >
+              <Text className="text-sm font-bold text-brand-blue">{t('subscriptions.checkout.reopen')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => checkPayment().catch(() => {})}
+              activeOpacity={0.8}
+              className="mt-2 w-full hx-12 rounded-2xl bg-brand-blue items-center justify-center"
+            >
+              <Text className="text-sm font-bold text-white">{t('subscriptions.checkout.checkNow')}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity
+            onPress={handlePay}
+            disabled={loading}
+            activeOpacity={0.8}
+            className="w-full py-4 rounded-2xl bg-brand-blue items-center justify-center flex-row shadow-md shadow-brand-blue/30"
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Icon name="solar:lock-check-bold" size={18} color="#FFFFFF" />
+                <Text className="text-sm font-bold text-white ml-2">
+                  {t('subscriptions.checkout.payButton', { price: selectedPlan.prix_fcfa.toLocaleString('fr-FR') })}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       {/* Modal de Succès */}
