@@ -12,7 +12,7 @@ export const subscriptionsApi = {
     return [];
   },
 
-  // Abonnement actif côté serveur (source de vérité : paiement SasPay vérifié)
+  // Abonnement actif côté serveur (source de vérité : paiement vérifié)
   getUserSubscription: async (): Promise<{ active: boolean; planCode: string | null; expirationDate: string | null } | null> => {
     const res = await apiClient.get('/subscriptions/me');
     if (res.success && res.data) {
@@ -21,7 +21,16 @@ export const subscriptionsApi = {
     return null;
   },
 
-  // Démarre un paiement SasPay : renvoie l'URL de la page de paiement hébergée
+  // Détail du prix (frais de service éventuels inclus)
+  getQuote: async (planId: string): Promise<{ price: number; serviceFee: number; total: number; currency: string } | null> => {
+    const res = await apiClient.get(`/subscriptions/quote?plan_id=${encodeURIComponent(planId)}`);
+    if (res.success && res.data) {
+      return { price: res.data.price, serviceFee: res.data.service_fee, total: res.data.total, currency: res.data.currency };
+    }
+    return null;
+  },
+
+  // Démarre un paiement : renvoie l'URL de la page de paiement
   subscribe: async (planId: string): Promise<{ success: boolean; message: string; paymentId?: string; checkoutUrl?: string }> => {
     const res = await apiClient.post('/subscriptions/subscribe', { plan_id: planId });
     if (res.success && res.data?.checkout_url) {
@@ -30,7 +39,7 @@ export const subscriptionsApi = {
     return { success: false, message: res.message || i18next.t('msg.transactionFailed') };
   },
 
-  // Statut d'un paiement (vérifié côté serveur auprès de SasPay)
+  // Statut d'un paiement (vérifié côté serveur)
   verifyPayment: async (paymentId: string): Promise<{ statut: 'pending' | 'success' | 'failed' | 'cancelled' | 'expired'; dateFin?: string | null } | null> => {
     const res = await apiClient.get(`/subscriptions/payments/${paymentId}`);
     if (res.success && res.data) {

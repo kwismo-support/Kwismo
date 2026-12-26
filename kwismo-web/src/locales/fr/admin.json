@@ -827,6 +827,40 @@
       "expired": "Expiré"
     },
     "returnTitle": "Paiement reçu",
-    "returnBody": "Vous pouvez fermer cette page et retourner dans l'application Kwismo. Votre abonnement sera activé dans quelques instants."
+    "returnBody": "Vous pouvez fermer cette page et retourner dans l'application Kwismo. Votre abonnement sera activé dans quelques instants.",
+    "colFee": "Frais",
+    "fees": {
+      "title": "Frais de paiement",
+      "help": "Règles évaluées dans l'ordre : une règle propre à un pays l'emporte sur une règle « tous pays ». Sans règle, aucun frais n'est ajouté.",
+      "none": "Aucune règle : aucun frais.",
+      "label": "Nom de la règle",
+      "enabled": "Active",
+      "payerLabel": "Qui paie les frais",
+      "payer": {
+        "user": "L'utilisateur",
+        "company": "L'entreprise"
+      },
+      "kindLabel": "Type de frais",
+      "kind": {
+        "percent": "Pourcentage",
+        "fixed": "Prix fixe"
+      },
+      "valuePercent": "Pourcentage (%)",
+      "valueFixed": "Montant fixe (FCFA)",
+      "min": "Frais minimum (optionnel)",
+      "max": "Frais maximum (optionnel)",
+      "countries": "Pays (codes ISO, séparés par virgule)",
+      "allCountries": "S'applique à tous les pays.",
+      "onlyCountries": "Uniquement ces pays :",
+      "everywhere": "Tous les pays",
+      "add": "Ajouter une règle",
+      "save": "Enregistrer les règles",
+      "saved": "Règles de frais enregistrées.",
+      "simAmount": "Montant à simuler",
+      "simCountry": "Pays",
+      "simulate": "Simuler",
+      "simResult": "Frais {{fee}} · Total débité {{total}} · Payé par {{payer}}",
+      "accountNote": "Les montants sont envoyés au prestataire avec le mode « frais déduits » : le client est débité exactement du total affiché. Dans les Paramètres → Frais du compte prestataire, activez le choix du mode par l'API (ou réglez le mode « déduit »)."
+    }
   }
 }

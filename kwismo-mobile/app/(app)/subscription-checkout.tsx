@@ -36,6 +36,7 @@ export default function SubscriptionCheckoutScreen() {
   const selectedPlan = availablePlans.find((p) => p.id === params.planId) || availablePlans[0];
 
   const [loading, setLoading] = useState(false);
+  const [quote, setQuote] = useState<{ price: number; serviceFee: number; total: number; currency: string } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [successModalVisible, setSuccessModalVisible] = useState(false);
@@ -43,7 +44,7 @@ export default function SubscriptionCheckoutScreen() {
   const startedAtRef = useRef(0);
   const doneRef = useRef(false);
 
-  // Vérifie le paiement auprès du serveur (qui interroge SasPay). Retourne true si terminé.
+  // Vérifie le paiement auprès du serveur (qui interroge le prestataire). Retourne true si terminé.
   const checkPayment = useCallback(async (): Promise<boolean> => {
     const id = paymentIdRef.current;
     if (!id || doneRef.current || !selectedPlan) return doneRef.current;
@@ -65,6 +66,11 @@ export default function SubscriptionCheckoutScreen() {
     }
     return false;
   }, [selectedPlan, activatePlanLocally, t]);
+
+  useEffect(() => {
+    if (!selectedPlan) return;
+    subscriptionsApi.getQuote(selectedPlan.id).then(setQuote).catch(() => setQuote(null));
+  }, [selectedPlan?.id]);
 
   // Sondage tant qu'on attend la confirmation, + vérification immédiate au retour dans l'app.
   useEffect(() => {
@@ -174,17 +180,28 @@ export default function SubscriptionCheckoutScreen() {
             </Text>
           </View>
 
+          {quote && quote.serviceFee > 0 && (
+            <View className="flex-row items-center justify-between pt-2">
+              <Text className="text-xs text-slate-500 dark:text-slate-400">
+                {t('subscriptions.checkout.serviceFee')}
+              </Text>
+              <Text className="text-xs font-bold text-slate-900 dark:text-white">
+                {quote.serviceFee.toLocaleString('fr-FR')} FCFA
+              </Text>
+            </View>
+          )}
+
           <View className="flex-row items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4 mt-3">
             <Text className="text-sm font-bold text-slate-900 dark:text-white">
               {t('subscriptions.checkout.totalToPay')}
             </Text>
             <Text className="text-xl font-extrabold text-brand-blue font-title">
-              {selectedPlan.prix_fcfa.toLocaleString('fr-FR')} FCFA
+              {(quote?.total ?? selectedPlan.prix_fcfa).toLocaleString('fr-FR')} FCFA
             </Text>
           </View>
         </View>
 
-        {/* Paiement sécurisé SasPay */}
+        {/* Paiement sécurisé */}
         <View className="flex-row items-center p-4 rounded-2xl border mb-5 bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800">
           <View className="wx-10 hx-10 rounded-xl bg-brand-blue items-center justify-center mr-3">
             <Icon name="solar:shield-check-bold" size={20} color="#FFFFFF" />
@@ -233,7 +250,7 @@ export default function SubscriptionCheckoutScreen() {
               <>
                 <Icon name="solar:lock-check-bold" size={18} color="#FFFFFF" />
                 <Text className="text-sm font-bold text-white ml-2">
-                  {t('subscriptions.checkout.payButton', { price: selectedPlan.prix_fcfa.toLocaleString('fr-FR') })}
+                  {t('subscriptions.checkout.payButton', { price: (quote?.total ?? selectedPlan.prix_fcfa).toLocaleString('fr-FR') })}
                 </Text>
               </>
             )}

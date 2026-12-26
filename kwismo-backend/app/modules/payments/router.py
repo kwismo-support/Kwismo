@@ -6,12 +6,13 @@ from app.core.permissions import require_roles
 from app.core.schemas import AUTH_RESPONSES, Message, Page
 from app.core.security import CurrentUser, get_current_user
 from app.modules.payments import service
+from app.modules.payments.fees import GROUPS
 from app.modules.payments.schemas import (
-    MySubscriptionOut, PaymentOut, PaymentSettingsIn, PaymentSettingsOut, PaymentStatusOut,
+    FeePreviewOut, FeeRulesIn, FeeRulesOut, MyPaymentOut, MySubscriptionOut, PaymentOut, QuoteOut, PaymentSettingsIn, PaymentSettingsOut, PaymentStatusOut,
     SubscribeIn, SubscribeOut, TestResult,
 )
 
-router = APIRouter(tags=["Payments (SasPay)"])
+router = APIRouter(tags=["Payments"])
 admin = Depends(require_roles("super_admin", "admin"))
 
 
@@ -19,7 +20,7 @@ def _webhook_url(request: Request) -> str:
     base = str(request.base_url).rstrip("/")
     if base.startswith("http://") and "localhost" not in base and "127.0.0.1" not in base:
         base = "https://" + base[len("http://"):]
-    return f"{base}/api/v1/payments/webhooks/saspay"
+    return f"{base}/api/v1/payments/webhook"
 
 
 @router.get("/admin/payment-settings", response_model=PaymentSettingsOut, responses=AUTH_RESPONSES,
@@ -48,6 +49,25 @@ async def test_payment_settings(user: CurrentUser = admin):
     return await service.test_connection()
 
 
+@router.get("/admin/payment-fees", response_model=FeeRulesOut, responses=AUTH_RESPONSES,
+            summary="[Admin] Regles de frais (pays, payeur, pourcentage/fixe)")
+async def get_fees(user: CurrentUser = admin):
+    return {"rules": await service.get_fee_rules(), "groups": GROUPS}
+
+
+@router.put("/admin/payment-fees", response_model=FeeRulesOut, responses=AUTH_RESPONSES,
+            summary="[Admin] Remplacer les regles de frais")
+async def put_fees(payload: FeeRulesIn, user: CurrentUser = admin):
+    return {"rules": await service.save_fee_rules(payload.rules, user.id), "groups": GROUPS}
+
+
+@router.get("/admin/payment-fees/preview", response_model=FeePreviewOut, responses=AUTH_RESPONSES,
+            summary="[Admin] Simuler les frais pour un montant et un pays")
+async def preview_fees(amount: int = Query(..., ge=1), country: str | None = Query(None, min_length=2, max_length=2),
+                       user: CurrentUser = admin):
+    return await service.preview_fee(amount, country)
+
+
 @router.get("/admin/payments", response_model=Page[PaymentOut], responses=AUTH_RESPONSES,
             summary="[Admin] Paiements recents")
 async def list_payments(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
@@ -59,7 +79,20 @@ async def list_payments(page: int = Query(1, ge=1), page_size: int = Query(20, g
 @router.post("/subscriptions/subscribe", response_model=SubscribeOut, responses=AUTH_RESPONSES,
              summary="Demarrer le paiement d'une formule (page SasPay)")
 async def subscribe(payload: SubscribeIn, user: CurrentUser = Depends(get_current_user)):
-    return await service.subscribe(user.id, payload.plan_id)
+    return await service.subscribe(user.id, payload.plan_id, payload.country)
+
+
+@router.get("/subscriptions/quote", response_model=QuoteOut, responses=AUTH_RESPONSES,
+            summary="Detail du prix d'une formule (frais inclus)")
+async def quote(plan_id: str, country: str | None = Query(None, min_length=2, max_length=2),
+                user: CurrentUser = Depends(get_current_user)):
+    return await service.quote(user.id, plan_id, country)
+
+
+@router.get("/subscriptions/payments", response_model=list[MyPaymentOut], responses=AUTH_RESPONSES,
+            summary="Mes commandes")
+async def my_payments(user: CurrentUser = Depends(get_current_user)):
+    return await service.my_payments(user.id)
 
 
 @router.get("/subscriptions/payments/{payment_id}", response_model=PaymentStatusOut, responses=AUTH_RESPONSES,
@@ -74,8 +107,8 @@ async def my_subscription(user: CurrentUser = Depends(get_current_user)):
     return await service.my_subscription(user.id)
 
 
-@router.post("/payments/webhooks/saspay", status_code=status.HTTP_200_OK,
-             summary="Webhook SasPay (signature HMAC verifiee)")
+@router.post("/payments/webhook", status_code=status.HTTP_200_OK,
+             summary="Webhook du prestataire de paiement (signature verifiee)")
 async def saspay_webhook(request: Request):
     return await service.handle_webhook(
         await request.body(),

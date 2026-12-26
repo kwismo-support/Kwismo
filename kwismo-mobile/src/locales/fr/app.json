@@ -431,7 +431,7 @@
     "filterFamily": "Famille & Pro",
     "loadingPlans": "Chargement des formules disponibles...",
     "noPlans": "Aucune formule dans cette catégorie.",
-    "reassuranceNotice": "Paiements sécurisés via SasPay (Mobile Money, carte…)",
+    "reassuranceNotice": "Paiements sécurisés",
     "currentPlanActive": "Formule Actuellement Active",
     "choosePlan": "Choisir cette formule",
     "freeBadge": "Gratuit",
@@ -471,12 +471,13 @@
       "successMessage": "Votre formule {{name}} est active pour {{days}} jours. Vos numéros sont désormais sous haute protection.",
       "goToFamily": "Gérer les membres de ma famille",
       "goToDashboard": "Retour au tableau de bord",
-      "securePayTitle": "Paiement sécurisé SasPay",
-      "securePayDesc": "Mobile Money, carte et autres moyens disponibles dans votre pays, sur la page de paiement.",
+      "securePayTitle": "Paiement sécurisé",
+      "securePayDesc": "Choisissez votre moyen de paiement sur la page suivante.",
       "waiting": "En attente de la confirmation de votre paiement…",
       "reopen": "Rouvrir la page de paiement",
       "checkNow": "J'ai payé, vérifier",
-      "paymentNotCompleted": "Le paiement n'a pas abouti. Aucun montant n'a été validé."
+      "paymentNotCompleted": "Le paiement n'a pas abouti. Aucun montant n'a été validé.",
+      "serviceFee": "Frais de service"
     },
     "family": {
       "title": "Sécurité Familiale",

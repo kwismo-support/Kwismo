@@ -156,3 +156,78 @@ def test_routes_require_authentication(client) -> None:
                          ("post", "/subscriptions/subscribe"), ("get", "/subscriptions/me")):
         r = getattr(client, method)(path)
         assert r.status_code in (401, 403, 422), path
+
+
+# --- Frais / Fees -----------------------------------------------------------
+
+from app.modules.payments.fees import FeeRule, compute_fee, country_from_dial, pick_rule
+
+
+def _r(**kw) -> FeeRule:
+    return FeeRule(**kw)
+
+
+def test_fee_percent_user_pays_rounds_up() -> None:
+    out = compute_fee([_r(payer="user", kind="percent", value=2.5)], 1500, "CM")
+    assert out["fee"] == 38 and out["total"] == 1538 and out["payer"] == "user"  # 37.5 -> 38
+
+
+def test_fee_company_pays_total_unchanged() -> None:
+    out = compute_fee([_r(payer="company", kind="fixed", value=100)], 5000, "SN")
+    assert out["fee"] == 100 and out["total"] == 5000 and out["payer"] == "company"
+
+
+def test_fee_fixed_with_min_max() -> None:
+    rule = _r(kind="percent", value=10, min_fee=200, max_fee=300)
+    assert compute_fee([rule], 1000, None)["fee"] == 200
+    assert compute_fee([rule], 2500, None)["fee"] == 250
+    assert compute_fee([rule], 9000, None)["fee"] == 300
+
+
+def test_country_rule_beats_global_and_group() -> None:
+    global_rule = _r(id="g", payer="company", kind="fixed", value=0)
+    cemac = _r(id="c", countries=["cm", "ga"], payer="user", kind="percent", value=3)
+    only_ci = _r(id="ci", countries=["CI"], payer="user", kind="fixed", value=150)
+    rules = [global_rule, cemac, only_ci]
+    assert pick_rule(rules, "CM").id == "c" and pick_rule(rules, "GA").id == "c"
+    assert pick_rule(rules, "ci").id == "ci"
+    assert pick_rule(rules, "FR").id == "g" and pick_rule(rules, None).id == "g"
+
+
+def test_disabled_rule_ignored_and_no_rule_means_no_fee() -> None:
+    assert pick_rule([_r(enabled=False)], "CM") is None
+    out = compute_fee([], 1000, "CM")
+    assert out["fee"] == 0 and out["total"] == 1000
+
+
+def test_rule_validation() -> None:
+    with pytest.raises(ValueError):
+        _r(kind="percent", value=150)
+    with pytest.raises(ValueError):
+        _r(countries=["CMR"])
+    with pytest.raises(ValueError):
+        _r(min_fee=500, max_fee=100)
+
+
+def test_country_from_dial_longest_prefix() -> None:
+    assert country_from_dial("+237") == "CM" and country_from_dial("+221 77") == "SN"
+    assert country_from_dial("+1") == "US" and country_from_dial(None) is None
+
+
+def test_client_breakdown_hides_company_fee() -> None:
+    fee_user = compute_fee([_r(payer="user", kind="fixed", value=100)], 1000, None)
+    assert service.client_breakdown(1000, fee_user, "XAF") == {"price": 1000, "service_fee": 100, "total": 1100, "currency": "XAF"}
+    fee_co = compute_fee([_r(payer="company", kind="fixed", value=100)], 1000, None)
+    assert service.client_breakdown(1000, fee_co, "XAF")["service_fee"] == 0
+
+
+def test_client_facing_payloads_never_name_the_provider() -> None:
+    from app.modules.payments.schemas import MyPaymentOut, PaymentStatusOut, QuoteOut, SubscribeOut
+    for m in (MyPaymentOut, PaymentStatusOut, QuoteOut, SubscribeOut):
+        assert "saspay" not in json.dumps(m.model_json_schema()).lower()
+
+
+def test_fee_admin_routes_require_auth(client) -> None:
+    assert client.get("/admin/payment-fees").status_code in (401, 403)
+    assert client.put("/admin/payment-fees", json={"rules": []}).status_code in (401, 403, 422)
+    assert client.get("/subscriptions/quote?plan_id=x").status_code in (401, 403)

@@ -4,6 +4,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, SecretStr
 
+from app.modules.payments.fees import FeeRule
+
 
 class PaymentSettingsIn(BaseModel):
     """Saisie admin. Les secrets sont des SecretStr : champ « password » dans Swagger (writeOnly)."""
@@ -39,6 +41,42 @@ class TestResult(BaseModel):
 
 class SubscribeIn(BaseModel):
     plan_id: str
+    country: str | None = Field(None, min_length=2, max_length=2, description="ISO2 optionnel ; sinon deduit du numero.")
+
+
+class QuoteOut(BaseModel):
+    price: int
+    service_fee: int
+    total: int
+    currency: str
+
+
+class MyPaymentOut(BaseModel):
+    payment_id: str
+    plan_code: str
+    price: int
+    service_fee: int
+    total: int
+    currency: str
+    statut: str
+    date_creation: datetime
+    date_paiement: datetime | None = None
+
+
+class FeeRulesIn(BaseModel):
+    rules: list[FeeRule]
+
+
+class FeeRulesOut(BaseModel):
+    rules: list[FeeRule]
+    groups: dict[str, list[str]]
+
+
+class FeePreviewOut(BaseModel):
+    rule_id: str | None
+    payer: str
+    fee: int
+    total: int
 
 
 class SubscribeOut(BaseModel):
@@ -51,6 +89,10 @@ class PaymentOut(BaseModel):
     user_id: str
     plan_code: str
     montant: int
+    frais: int = 0
+    frais_payeur: str | None = None
+    total: int | None = None
+    pays: str | None = None
     devise: str
     statut: str
     environnement: str | None = None

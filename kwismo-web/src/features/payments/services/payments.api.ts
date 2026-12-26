@@ -24,6 +24,10 @@ export interface PaymentRow {
   user_id: string;
   plan_code: string;
   montant: number;
+  frais: number;
+  frais_payeur: string | null;
+  total: number | null;
+  pays: string | null;
   devise: string;
   statut: 'pending' | 'success' | 'failed' | 'cancelled' | 'expired';
   environnement: string | null;
@@ -31,7 +35,29 @@ export interface PaymentRow {
   date_paiement: string | null;
 }
 
+export interface FeeRule {
+  id?: string;
+  label: string;
+  enabled: boolean;
+  countries: string[]; // ISO2 ; vide = tous les pays
+  payer: 'user' | 'company';
+  kind: 'percent' | 'fixed';
+  value: number;
+  min_fee: number | null;
+  max_fee: number | null;
+}
+
 export const paymentsApi = {
+  async getFees() {
+    return (await apiClient.get<{ rules: FeeRule[]; groups: Record<string, string[]> }>('/admin/payment-fees')).data;
+  },
+  async saveFees(rules: FeeRule[]) {
+    return (await apiClient.put<{ rules: FeeRule[]; groups: Record<string, string[]> }>('/admin/payment-fees', { rules })).data;
+  },
+  async previewFee(amount: number, country?: string) {
+    return (await apiClient.get<{ rule_id: string | null; payer: string; fee: number; total: number }>(
+      '/admin/payment-fees/preview', { params: { amount, country: country || undefined } })).data;
+  },
   async get() {
     return (await apiClient.get<PaymentSettings>('/admin/payment-settings')).data;
   },

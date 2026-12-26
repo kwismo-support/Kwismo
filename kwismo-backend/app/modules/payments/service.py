@@ -18,6 +18,7 @@ import httpx
 from fastapi import HTTPException
 
 from app.db.prisma_client import db
+from app.modules.payments.fees import FeeRule, compute_fee, country_from_dial
 from app.utils.crypto import decrypt_field, encrypt_field
 
 logger = logging.getLogger("kwismo.backend")
@@ -159,6 +160,64 @@ async def save_settings(payload, admin_id: str) -> None:
     )
 
 
+async def get_fee_rules() -> list[FeeRule]:
+    row = await db.paymentconfig.find_unique(where={"id": CONFIG_ID})
+    if not row or not row.feeRules:
+        return []
+    try:
+        return [FeeRule(**r) for r in json.loads(row.feeRules)]
+    except Exception:
+        logger.error("Regles de frais illisibles")
+        return []
+
+
+async def save_fee_rules(rules: list[FeeRule], admin_id: str) -> list[FeeRule]:
+    data = {"feeRules": json.dumps([r.model_dump() for r in rules]), "updatedBy": admin_id}
+    await db.paymentconfig.upsert(
+        where={"id": CONFIG_ID}, data={"create": {"id": CONFIG_ID, **data}, "update": data},
+    )
+    return rules
+
+
+async def detect_country(user_id: str, hint: str | None = None) -> str | None:
+    if hint and len(hint) == 2 and hint.isalpha():
+        return hint.upper()
+    phones = await db.userphone.find_many(where={"userId": user_id}, include={"country": True},
+                                          order={"createdAt": "asc"})
+    for ph in phones:
+        iso = country_from_dial(ph.country.codePays if ph.country else None)
+        if iso:
+            return iso
+    return None
+
+
+async def _plan_for(plan_id: str):
+    plan = await db.subscriptionplan.find_unique(where={"id": plan_id})
+    if not plan or not plan.estActif:
+        raise _err(404, "Formule introuvable.", "Plan not found.")
+    if plan.prixFcfa <= 0:
+        raise _err(400, "Cette formule est gratuite.", "This plan is free.")
+    return plan
+
+
+def client_breakdown(price: int, fee: dict, currency: str) -> dict:
+    """Ce que le CLIENT voit : jamais de detail interne ni de prestataire."""
+    user_fee = fee["fee"] if fee["payer"] == "user" else 0
+    return {"price": price, "service_fee": user_fee, "total": price + user_fee, "currency": currency}
+
+
+async def quote(user_id: str, plan_id: str, country: str | None) -> dict:
+    plan = await _plan_for(plan_id)
+    cfg = await db.paymentconfig.find_unique(where={"id": CONFIG_ID})
+    iso = await detect_country(user_id, country)
+    fee = compute_fee(await get_fee_rules(), plan.prixFcfa, iso)
+    return client_breakdown(plan.prixFcfa, fee, cfg.currency if cfg else "XAF")
+
+
+async def preview_fee(amount: int, country: str | None) -> dict:
+    return compute_fee(await get_fee_rules(), amount, country.upper() if country else None)
+
+
 async def reset_settings() -> None:
     await db.paymentconfig.delete_many(where={"id": CONFIG_ID})
 
@@ -217,18 +276,15 @@ async def test_connection() -> dict:
 def payment_out(p) -> dict:
     return {
         "id": p.id, "user_id": p.userId, "plan_code": p.planCode, "montant": p.montant,
+        "frais": p.frais, "frais_payeur": p.fraisPayeur, "total": p.total or p.montant, "pays": p.pays,
         "devise": p.devise, "statut": p.statut, "environnement": p.environnement,
         "date_creation": p.dateCreation, "date_paiement": p.datePaiement,
     }
 
 
-async def subscribe(user_id: str, plan_id: str) -> dict:
+async def subscribe(user_id: str, plan_id: str, country: str | None = None) -> dict:
     api_key, _ = await _require_key()
-    plan = await db.subscriptionplan.find_unique(where={"id": plan_id})
-    if not plan or not plan.estActif:
-        raise _err(404, "Formule introuvable.", "Plan not found.")
-    if plan.prixFcfa <= 0:
-        raise _err(400, "Cette formule est gratuite.", "This plan is free.")
+    plan = await _plan_for(plan_id)
     user = await db.user.find_unique(where={"id": user_id})
     if not user:
         raise _err(404, "Utilisateur introuvable.", "User not found.")
@@ -243,16 +299,23 @@ async def subscribe(user_id: str, plan_id: str) -> dict:
 
     cfg = await db.paymentconfig.find_unique(where={"id": CONFIG_ID})
     currency = cfg.currency if cfg else "XAF"
+    iso = await detect_country(user_id, country)
+    fee = compute_fee(await get_fee_rules(), plan.prixFcfa, iso)
     payment = await db.payment.create(data={
         "userId": user_id, "planId": plan.id, "planCode": plan.code, "montant": plan.prixFcfa,
+        "frais": fee["fee"], "fraisPayeur": fee["payer"], "total": fee["total"], "pays": iso,
         "devise": currency, "environnement": environment_of(api_key),
     })
     body = {
-        "amount": format_amount(plan.prixFcfa), "currency": currency,
+        # Montant exact debite au client ; les frais (si a sa charge) y sont inclus.
+        # DEDUCTED : le client est debite exactement de ce montant (total previsible).
+        "amount": format_amount(fee["total"]), "currency": currency, "fee_charge_mode": "DEDUCTED",
         "customer_email": user.email, "customer_name": f"{user.prenom} {user.nom}".strip(),
         "description": f"Kwismo - {plan.nomFr}",
         "metadata": {"payment_id": payment.id, "user_id": user_id, "plan_code": plan.code},
     }
+    if iso:
+        body["country"] = iso
     if cfg and cfg.returnUrl:
         body["return_url"] = cfg.returnUrl
     try:
@@ -303,7 +366,7 @@ async def refresh_payment(payment):
         tx = await _call("GET", f"/payments/{st['transaction_id']}/verify/", api_key)
         tx_status = str((tx or {}).get("status", "")).upper()
         cur_ok = not tx.get("currency") or str(tx["currency"]).upper() == payment.devise.upper()
-        if tx_status == "SUCCESS" and cur_ok and amounts_match(payment.montant, tx.get("requested_amount")):
+        if tx_status == "SUCCESS" and cur_ok and amounts_match(payment.total or payment.montant, tx.get("requested_amount")):
             await _activate(payment, tx.get("reference") or st.get("transaction_reference"))
         elif tx_status in ("FAILED", "CANCELLED"):
             await db.payment.update_many(where={"id": payment.id, "statut": "pending"},
@@ -324,6 +387,17 @@ async def get_payment_status(user_id: str, payment_id: str) -> dict:
     sub = await db.usersubscription.find_unique(where={"paymentId": payment.id})
     return {"payment_id": payment.id, "statut": payment.statut, "plan_code": payment.planCode,
             "date_fin": sub.dateFin if sub else None}
+
+
+async def my_payments(user_id: str, limit: int = 50) -> list[dict]:
+    """Historique cote client : detail de commande, sans aucune info sur le prestataire."""
+    rows = await db.payment.find_many(where={"userId": user_id}, order={"dateCreation": "desc"}, take=limit)
+    return [{
+        "payment_id": p.id, "plan_code": p.planCode, "price": p.montant,
+        "service_fee": p.frais if p.fraisPayeur == "user" else 0,
+        "total": p.total or p.montant, "currency": p.devise, "statut": p.statut,
+        "date_creation": p.dateCreation, "date_paiement": p.datePaiement,
+    } for p in rows]
 
 
 async def my_subscription(user_id: str) -> dict:

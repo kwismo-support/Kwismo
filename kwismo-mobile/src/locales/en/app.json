@@ -431,7 +431,7 @@
     "filterFamily": "Family & Teams",
     "loadingPlans": "Loading available plans...",
     "noPlans": "No plans found for this category.",
-    "reassuranceNotice": "Secure payments via SasPay (Mobile Money, card…)",
+    "reassuranceNotice": "Secure payments",
     "currentPlanActive": "Current Plan Active",
     "choosePlan": "Choose This Plan",
     "freeBadge": "Free",
@@ -471,12 +471,13 @@
       "successMessage": "Your {{name}} is now active for {{days}} days. Your security shield is running 24/7.",
       "goToFamily": "Configure Family Members",
       "goToDashboard": "Back to Dashboard",
-      "securePayTitle": "Secure SasPay payment",
-      "securePayDesc": "Mobile Money, card and other methods available in your country, on the payment page.",
+      "securePayTitle": "Secure payment",
+      "securePayDesc": "Choose your payment method on the next page.",
       "waiting": "Waiting for your payment confirmation…",
       "reopen": "Reopen payment page",
       "checkNow": "I have paid, check",
-      "paymentNotCompleted": "The payment was not completed. No amount was validated."
+      "paymentNotCompleted": "The payment was not completed. No amount was validated.",
+      "serviceFee": "Service fee"
     },
     "family": {
       "title": "Family Security Hub",

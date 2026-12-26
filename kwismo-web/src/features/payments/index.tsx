@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react';
 import { PageHeader } from '@/shared/components';
 import { toast } from '@/shared/store/toastStore';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { FeeRulesPanel } from './components/FeeRulesPanel';
 import { paymentsApi, type PaymentRow, type PaymentSettings } from './services/payments.api';
 
 const INPUT =
@@ -172,6 +173,8 @@ export default function PaymentsPage() {
         </div>
       </div>
 
+      <FeeRulesPanel />
+
       <div className="bg-white dark:bg-brand-darkBg rounded-xl border border-slate-200 dark:border-white/10 shadow-sm overflow-x-auto">
         <div className="p-4 border-b border-slate-200 dark:border-white/10 text-sm font-semibold">{t('admin:payments.recent')}</div>
         {rows.length === 0 ? (
@@ -183,6 +186,7 @@ export default function PaymentsPage() {
                 <th className="p-3">{t('admin:payments.colDate')}</th>
                 <th className="p-3">{t('admin:payments.colPlan')}</th>
                 <th className="p-3">{t('admin:payments.colAmount')}</th>
+                <th className="p-3">{t('admin:payments.colFee')}</th>
                 <th className="p-3">{t('admin:payments.colEnv')}</th>
                 <th className="p-3">{t('admin:payments.colStatus')}</th>
               </tr>
@@ -193,6 +197,7 @@ export default function PaymentsPage() {
                   <td className="p-3">{fmt(r.date_creation)}</td>
                   <td className="p-3">{r.plan_code}</td>
                   <td className="p-3">{r.montant.toLocaleString()} {r.devise}</td>
+                  <td className="p-3">{r.frais ? `${r.frais.toLocaleString()} (${r.frais_payeur === 'user' ? t('admin:payments.fees.payer.user') : t('admin:payments.fees.payer.company')})` : '—'}</td>
                   <td className="p-3">{r.environnement || '—'}</td>
                   <td className="p-3">
                     <span className={`px-2 py-0.5 rounded-full font-semibold ${STATUS_STYLE[r.statut]}`}>{t(`admin:payments.status.${r.statut}`)}</span>

@@ -841,6 +841,40 @@
       "expired": "Expired"
     },
     "returnTitle": "Payment received",
-    "returnBody": "You can close this page and go back to the Kwismo app. Your subscription will be activated in a moment."
+    "returnBody": "You can close this page and go back to the Kwismo app. Your subscription will be activated in a moment.",
+    "colFee": "Fees",
+    "fees": {
+      "title": "Payment fees",
+      "help": "Rules are evaluated in order: a country-specific rule beats an \"all countries\" rule. With no rule, no fee is added.",
+      "none": "No rule: no fees.",
+      "label": "Rule name",
+      "enabled": "Active",
+      "payerLabel": "Who pays the fees",
+      "payer": {
+        "user": "The user",
+        "company": "The company"
+      },
+      "kindLabel": "Fee type",
+      "kind": {
+        "percent": "Percentage",
+        "fixed": "Fixed price"
+      },
+      "valuePercent": "Percentage (%)",
+      "valueFixed": "Fixed amount (FCFA)",
+      "min": "Minimum fee (optional)",
+      "max": "Maximum fee (optional)",
+      "countries": "Countries (ISO codes, comma separated)",
+      "allCountries": "Applies to all countries.",
+      "onlyCountries": "Only these countries:",
+      "everywhere": "All countries",
+      "add": "Add a rule",
+      "save": "Save rules",
+      "saved": "Fee rules saved.",
+      "simAmount": "Amount to simulate",
+      "simCountry": "Country",
+      "simulate": "Simulate",
+      "simResult": "Fee {{fee}} · Total charged {{total}} · Paid by {{payer}}",
+      "accountNote": "Amounts are sent to the provider in \"deducted fees\" mode: the customer is charged exactly the displayed total. In the provider account Settings → Fees, enable API fee-mode override (or set the deducted mode)."
+    }
   }
 }

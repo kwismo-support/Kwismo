@@ -598,6 +598,7 @@ model PaymentConfig {
   secretsEnc String?
   currency   String   @default("XAF")
   returnUrl  String?
+  feeRules   String? // JSON : regles de frais (non secret)
   updatedBy  String?
   updatedAt  DateTime @updatedAt
 }
@@ -608,7 +609,11 @@ model Payment {
   user           User      @relation(fields: [userId], references: [id])
   planId         String
   planCode       String
-  montant        Int
+  montant        Int       // prix de la formule
+  frais          Int       @default(0)
+  fraisPayeur    String?   // user | company
+  total          Int?      // montant debite au client
+  pays           String?
   devise         String    @default("XAF")
   statut         String    @default("pending") // pending | success | failed | cancelled | expired
   sessionId      String?   @unique
