@@ -20,6 +20,8 @@ import { HeaderBar } from '@/shared/components/HeaderBar';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useSubscriptionStore } from '@/features/subscriptions/store/subscriptionStore';
 import { subscriptionsApi, type PaymentOptions } from '@/features/subscriptions/services/subscriptions.api';
+import { STORE_BILLING, getStorePrice, purchasePlan, restorePurchases } from '@/features/subscriptions/services/storeBilling';
+import { useAuthStore } from '@/shared/store/authStore';
 
 const POLL_MS = 4000;
 const POLL_MAX_MS = 10 * 60 * 1000;
@@ -39,7 +41,9 @@ export default function SubscriptionCheckoutScreen() {
   const [loading, setLoading] = useState(false);
   const [options, setOptions] = useState<PaymentOptions | null>(null);
   const [country, setCountry] = useState<string | null>(null);
-  const [stage, setStage] = useState<'country' | 'pay'>('country');
+  const [stage, setStage] = useState<'country' | 'pay'>(STORE_BILLING ? 'pay' : 'country');
+  const [storePrice, setStorePrice] = useState<string | null>(null);
+  const userId = useAuthStore((s) => s.user?.id);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState('');
   const quote = options?.quote ?? null;
@@ -75,7 +79,7 @@ export default function SubscriptionCheckoutScreen() {
 
   // Le pays proposé par défaut vient du numéro de téléphone du compte (pas de la position du téléphone).
   useEffect(() => {
-    if (!selectedPlan) return;
+    if (!selectedPlan || STORE_BILLING) return;
     subscriptionsApi
       .getPaymentOptions(selectedPlan.id, country)
       .then((o) => {
@@ -121,6 +125,42 @@ export default function SubscriptionCheckoutScreen() {
       </View>
     );
   }
+
+  useEffect(() => {
+    if (STORE_BILLING && selectedPlan) getStorePrice(selectedPlan.code).then(setStorePrice).catch(() => {});
+  }, [selectedPlan?.code]);
+
+  const handleStorePay = async () => {
+    if (!selectedPlan || !userId) return;
+    setLoading(true);
+    try {
+      const r = await purchasePlan(selectedPlan.code, String(userId));
+      if (r.ok) {
+        await activatePlanLocally(selectedPlan, r.expiresAt ?? undefined);
+        setSuccessModalVisible(true);
+      } else if (!r.cancelled) {
+        Alert.alert(t('subscriptions.checkout.errorTitle'), t('subscriptions.checkout.storeError'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    setLoading(true);
+    try {
+      const ok = await restorePurchases();
+      if (ok && selectedPlan) {
+        const sub = await subscriptionsApi.getUserSubscription();
+        await activatePlanLocally(selectedPlan, sub?.expirationDate ?? undefined);
+        setSuccessModalVisible(true);
+      } else {
+        Alert.alert(t('subscriptions.checkout.restoreTitle'), t('subscriptions.checkout.restoreNone'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handlePay = async () => {
     setLoading(true);
@@ -219,13 +259,13 @@ export default function SubscriptionCheckoutScreen() {
               {t('subscriptions.checkout.totalToPay')}
             </Text>
             <Text className="text-xl font-extrabold text-brand-blue font-title">
-              {(quote?.total ?? selectedPlan.prix_fcfa).toLocaleString('fr-FR')} FCFA
+              {STORE_BILLING && storePrice ? storePrice : `${(quote?.total ?? selectedPlan.prix_fcfa).toLocaleString('fr-FR')} FCFA`}
             </Text>
           </View>
         </View>
 
         {/* Pays de paiement : proposé d'après le numéro du compte, modifiable */}
-        {!waiting && (
+        {!waiting && !STORE_BILLING && (
           <View className="p-4 rounded-2xl border mb-5 bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800">
             <Text className="text-[11px] font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">
               {t('subscriptions.checkout.paymentCountry')}
@@ -298,6 +338,27 @@ export default function SubscriptionCheckoutScreen() {
           >
             <Text className="text-sm font-bold text-white">{t('subscriptions.checkout.continue')}</Text>
           </TouchableOpacity>
+        ) : STORE_BILLING ? (
+          <View>
+            <TouchableOpacity
+              onPress={handleStorePay}
+              disabled={loading || !userId}
+              activeOpacity={0.8}
+              className="w-full py-4 rounded-2xl bg-brand-blue items-center justify-center flex-row"
+            >
+              {loading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text className="text-sm font-bold text-white">{t('subscriptions.checkout.subscribeButton')}</Text>
+              )}
+            </TouchableOpacity>
+            <Text className="text-[11px] mt-3 text-center text-slate-500 dark:text-slate-400">
+              {t('subscriptions.checkout.storeNote')}
+            </Text>
+            <TouchableOpacity onPress={handleRestore} disabled={loading} className="hx-12 items-center justify-center mt-1">
+              <Text className="text-xs font-semibold text-brand-blue">{t('subscriptions.checkout.restore')}</Text>
+            </TouchableOpacity>
+          </View>
         ) : (
           <TouchableOpacity
             onPress={handlePay}

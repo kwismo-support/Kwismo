@@ -18,6 +18,7 @@ import httpx
 from fastapi import HTTPException
 
 from app.db.prisma_client import db
+from app.modules.payments import store
 from app.modules.payments.fees import FeeRule, compute_fee, country_from_dial
 from app.utils.crypto import decrypt_field, encrypt_field
 
@@ -505,3 +506,29 @@ async def list_payments(page: int, page_size: int, statut: str | None):
     rows = await db.payment.find_many(where=where, order={"dateCreation": "desc"},
                                       skip=(page - 1) * page_size, take=page_size)
     return [payment_out(p) for p in rows], total
+
+
+async def store_verify(user_id: str, platform: str, product_id: str, token: str, package_name: str | None = None) -> dict:
+    """Achat integre : verifie le justificatif aupres du store puis active la formule (idempotent)."""
+    plans = await db.subscriptionplan.find_many(where={"estActif": True})
+    code = store.plan_code_from_product(product_id, [p.code for p in plans])
+    plan = next((p for p in plans if p.code == code), None)
+    if not plan:
+        raise _err(404, "Formule introuvable.", "Plan not found.")
+    if platform == "ios":
+        info = await store.verify_apple(token, product_id)
+    else:
+        info = await store.verify_google(token, product_id, user_id, package_name)
+
+    ref = f"store:{platform}:{info['transaction_id']}"
+    existing = await db.payment.find_unique(where={"sessionId": ref})
+    if existing:
+        if existing.userId != user_id:
+            raise _err(409, "Cet achat est deja utilise par un autre compte.", "This purchase is already used by another account.")
+        return {"plan_code": plan.code, "expires_at": info["expires"]}
+    payment = await db.payment.create(data={
+        "userId": user_id, "planId": plan.id, "planCode": plan.code, "montant": plan.prixFcfa,
+        "devise": "XAF", "sessionId": ref, "statut": "pending", "environnement": info["environment"],
+    })
+    await _activate(payment, ref)
+    return {"plan_code": plan.code, "expires_at": info["expires"]}

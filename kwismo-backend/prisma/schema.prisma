@@ -666,3 +666,11 @@ model LinkRule {
 
   @@index([type])
 }
+
+// Reglages systeme cle/valeur (seuils de risque, OTP admin...). Manquait au schema.
+model SystemSetting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @default(now()) @updatedAt
+}

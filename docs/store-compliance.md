@@ -41,3 +41,22 @@ Usage : identifier les numéros entrants et afficher l'alerte post-appel. Décla
 ## 4. App Store — privacy labels
 Identifiants (compte), contacts (optionnel), coordonnées, usage pour sécurité ; pas de suivi publicitaire.
 Note relecteur : compte de test fourni ; paiement via page d'hébergement sécurisée (voir règle 3.1.1).
+
+## 5. Achats integres (abonnements) — mise en place
+Les builds boutiques (profil EAS `production` : AAB + IPA, `EXPO_PUBLIC_STORE_BILLING=1`) vendent les formules
+via l'achat integre. Les APK hors boutique (prod-apk, staging, dev) gardent le paiement par page web.
+
+**Produits a creer** (un abonnement auto-renouvelable par formule payante, identifiant = `kwismo_` + code de la formule,
+en minuscules, `-` devient `_`) : ex. formule `solo_monthly` -> `kwismo_solo_monthly`.
+- App Store Connect : Abonnements > groupe « Kwismo » > un produit par formule, duree = duree de la formule.
+- Play Console : Monetiser > Abonnements > un abonnement (meme identifiant) avec un plan de base (un seul, avec offre).
+- Le prix du store est fixe par le store (le prix en FCFA du catalogue n'est qu'indicatif dans ces builds).
+
+**Serveur (variables d'environnement, jamais dans Git)** :
+- `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` : JSON complet d'un compte de service lie a Play Console
+  (droit « Voir les donnees financieres » + « Gerer les commandes »), API Google Play Android Developer activee.
+- `STORE_BUNDLE_IDS` : par defaut `com.kwismo.mobile`.
+- Apple : aucune cle requise (signature JWS verifiee, racine Apple G3 epinglee).
+
+**Revue Apple** : bouton « Restaurer mes achats » present, mention de renouvellement automatique, liens CGU/confidentialite
+a renseigner dans la fiche. **Revue Google** : declarer l'abonnement dans la fiche et tester avec un testeur de licence.

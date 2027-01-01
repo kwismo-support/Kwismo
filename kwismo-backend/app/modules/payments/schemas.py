@@ -1,6 +1,7 @@
 """Schemas du module de paiement SasPay. Les secrets ne sortent JAMAIS en clair."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field, SecretStr
 
@@ -42,6 +43,18 @@ class TestResult(BaseModel):
 class SubscribeIn(BaseModel):
     plan_id: str
     country: str | None = Field(None, min_length=2, max_length=2, description="ISO2 optionnel ; sinon deduit du numero.")
+
+
+class StoreVerifyIn(BaseModel):
+    platform: Literal["ios", "android"]
+    product_id: str = Field(..., min_length=3, max_length=120)
+    purchase_token: str = Field(..., min_length=10, max_length=20000, description="iOS : JWS de la transaction ; Android : purchaseToken.")
+    package_name: str | None = Field(None, max_length=120)
+
+
+class StoreVerifyOut(BaseModel):
+    plan_code: str
+    expires_at: datetime | None = None
 
 
 class QuoteOut(BaseModel):

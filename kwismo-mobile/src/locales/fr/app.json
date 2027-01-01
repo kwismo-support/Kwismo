@@ -485,7 +485,13 @@
       "countryFromAccount": "Pays proposé d'après le numéro de votre compte.",
       "continue": "Continuer",
       "availableMethods": "Moyens de paiement disponibles",
-      "methodsOnNextPage": "Les moyens disponibles s'afficheront sur la page de paiement."
+      "methodsOnNextPage": "Les moyens disponibles s'afficheront sur la page de paiement.",
+      "subscribeButton": "S'abonner",
+      "storeNote": "Le paiement est facturé sur votre compte App Store / Google Play et se renouvelle automatiquement jusqu'à résiliation dans les réglages de votre compte store.",
+      "storeError": "L'achat n'a pas pu être finalisé. Si vous avez été débité, réessayez ou utilisez « Restaurer mes achats ».",
+      "restore": "Restaurer mes achats",
+      "restoreTitle": "Restauration",
+      "restoreNone": "Aucun achat actif à restaurer."
     },
     "family": {
       "title": "Sécurité Familiale",

@@ -485,7 +485,13 @@
       "countryFromAccount": "Suggested from your account phone number.",
       "continue": "Continue",
       "availableMethods": "Available payment methods",
-      "methodsOnNextPage": "Available methods will be shown on the payment page."
+      "methodsOnNextPage": "Available methods will be shown on the payment page.",
+      "subscribeButton": "Subscribe",
+      "storeNote": "Payment is charged to your App Store / Google Play account and renews automatically until you cancel in your store account settings.",
+      "storeError": "The purchase could not be completed. If you were charged, try again or use \"Restore purchases\".",
+      "restore": "Restore purchases",
+      "restoreTitle": "Restore",
+      "restoreNone": "No active purchase to restore."
     },
     "family": {
       "title": "Family Security Hub",

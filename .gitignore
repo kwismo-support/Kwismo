@@ -52,3 +52,4 @@ db-backups/
 !kwismo-backend/uploads/Kwismo.apk
 # Cle privee Firebase : le depot est public, ne jamais la versionner
 kwismo-secret/firebase/*service-account*
+kwismo-secret/webhook-secrets.txt

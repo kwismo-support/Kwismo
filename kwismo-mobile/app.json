@@ -71,6 +71,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-iap",
       "expo-font",
       "expo-status-bar",
       [

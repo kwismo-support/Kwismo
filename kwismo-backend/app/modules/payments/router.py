@@ -9,7 +9,7 @@ from app.modules.payments import service
 from app.modules.payments.fees import GROUPS
 from app.modules.payments.schemas import (
     FeePreviewOut, FeeRulesIn, FeeRulesOut, MyPaymentOut, MySubscriptionOut, PaymentOptionsOut, PaymentOut, QuoteOut, PaymentSettingsIn, PaymentSettingsOut, PaymentStatusOut,
-    SubscribeIn, SubscribeOut, TestResult,
+    StoreVerifyIn, StoreVerifyOut, SubscribeIn, SubscribeOut, TestResult,
 )
 
 router = APIRouter(tags=["Payments"])
@@ -80,6 +80,13 @@ async def list_payments(page: int = Query(1, ge=1), page_size: int = Query(20, g
              summary="Demarrer le paiement d'une formule (page SasPay)")
 async def subscribe(payload: SubscribeIn, user: CurrentUser = Depends(get_current_user)):
     return await service.subscribe(user.id, payload.plan_id, payload.country)
+
+
+@router.post("/subscriptions/store/verify", response_model=StoreVerifyOut, responses=AUTH_RESPONSES,
+             summary="Valider un achat integre (App Store / Google Play) et activer la formule")
+async def store_verify(payload: StoreVerifyIn, user: CurrentUser = Depends(get_current_user)):
+    return await service.store_verify(user.id, payload.platform, payload.product_id,
+                                      payload.purchase_token, payload.package_name)
 
 
 @router.get("/subscriptions/quote", response_model=QuoteOut, responses=AUTH_RESPONSES,

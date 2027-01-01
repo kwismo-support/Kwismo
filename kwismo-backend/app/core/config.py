@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     news_ai_model: str = "claude-haiku-5-5"
 
+    # Achats integres (Play Store / App Store). Identifiants de l'appli et compte de service Google Play
+    # (JSON complet, en variable d'environnement serveur : jamais dans le depot).
+    store_bundle_ids: str = "com.kwismo.mobile"
+    google_play_service_account_json: str = ""
+
     resend_api_key: str = ""
     email_from: str = ""
 
