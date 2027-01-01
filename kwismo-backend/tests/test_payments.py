@@ -231,3 +231,31 @@ def test_fee_admin_routes_require_auth(client) -> None:
     assert client.get("/admin/payment-fees").status_code in (401, 403)
     assert client.put("/admin/payment-fees", json={"rules": []}).status_code in (401, 403, 422)
     assert client.get("/subscriptions/quote?plan_id=x").status_code in (401, 403)
+
+
+# --- Pays et moyens de paiement --------------------------------------------
+
+def test_parse_rates_lists_countries_and_networks() -> None:
+    rows = [
+        {"country_code": "CM", "country_name": "Cameroun", "currency": "XAF", "network_code": "mtn_cm", "network_name": "MTN Cameroun", "payin": {"available": True}},
+        {"country_code": "CM", "country_name": "Cameroun", "currency": "XAF", "network_code": "orange_cm", "network_name": "Orange Cameroun", "payin": {"available": True}},
+        {"country_code": "CM", "country_name": "Cameroun", "currency": "XAF", "network_code": "mtn_cm", "network_name": "MTN Cameroun", "payin": {"available": True}},
+        {"country_code": "SN", "country_name": "Senegal", "currency": "XOF", "network_code": "wave_sn", "network_name": "Wave", "payin": {"available": False}},
+        {"country_code": "XC", "country_name": "Card", "currency": "USD", "network_code": "card", "network_name": "Card", "payin": {"available": True}},
+    ]
+    countries, methods = service.parse_rates(rows)
+    assert [c["code"] for c in countries] == ["CM"]
+    assert [m["code"] for m in methods["CM"]] == ["mtn_cm", "orange_cm"]
+    assert "SN" not in methods
+
+
+@pytest.mark.asyncio
+async def test_international_country_sent_as_no_country(monkeypatch) -> None:
+    async def no_phones(**kw):
+        return []
+    assert await service.detect_country("u", "xx") is None
+    assert await service.detect_country("u", "cm") == "CM"
+
+
+def test_payment_options_route_requires_auth(client) -> None:
+    assert client.get("/subscriptions/payment-options?plan_id=x").status_code in (401, 403)

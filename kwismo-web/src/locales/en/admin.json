@@ -720,7 +720,11 @@
       "conseil": "Tip",
       "promotion": "Promotion",
       "info": "Information",
-      "alerte": "Alert"
+      "alerte": "Alert",
+      "cybersecurite": "Cybersecurity",
+      "arnaque": "Scams",
+      "actualite": "Kwismo news",
+      "mise_a_jour": "App update"
     },
     "route": {
       "none": "None (opens the app)",
@@ -796,7 +800,14 @@
     "statRead": "Notifications read",
     "statReadRate": "Read rate",
     "statPushOk": "Push sent",
-    "statPushFail": "Push failed"
+    "statPushFail": "Push failed",
+    "mediaTitle": "Rich content (detail page)",
+    "mediaHelp": "Optional. https links only: shown when the user opens the notification.",
+    "imageUrl": "Image (link)",
+    "videoUrl": "Video (link)",
+    "linkUrl": "Web link to read",
+    "linkLabelFr": "Button text (FR)",
+    "linkLabelEn": "Button text (EN)"
   },
   "payments": {
     "pageTitle": "Payment",

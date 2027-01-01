@@ -1,0 +1,9 @@
+ALTER TABLE "Notification" ADD COLUMN "imageUrl" TEXT;
+ALTER TABLE "Notification" ADD COLUMN "videoUrl" TEXT;
+ALTER TABLE "Notification" ADD COLUMN "lienUrl" TEXT;
+ALTER TABLE "Notification" ADD COLUMN "lienLabel" TEXT;
+ALTER TABLE "Campaign" ADD COLUMN "imageUrl" TEXT;
+ALTER TABLE "Campaign" ADD COLUMN "videoUrl" TEXT;
+ALTER TABLE "Campaign" ADD COLUMN "lienUrl" TEXT;
+ALTER TABLE "Campaign" ADD COLUMN "lienLabelFr" TEXT;
+ALTER TABLE "Campaign" ADD COLUMN "lienLabelEn" TEXT;

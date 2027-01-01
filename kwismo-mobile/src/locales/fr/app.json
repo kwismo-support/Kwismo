@@ -477,7 +477,15 @@
       "reopen": "Rouvrir la page de paiement",
       "checkNow": "J'ai payé, vérifier",
       "paymentNotCompleted": "Le paiement n'a pas abouti. Aucun montant n'a été validé.",
-      "serviceFee": "Frais de service"
+      "serviceFee": "Frais de service",
+      "paymentCountry": "Pays de paiement",
+      "chooseCountry": "Choisir le pays",
+      "searchCountry": "Rechercher un pays",
+      "change": "Changer",
+      "countryFromAccount": "Pays proposé d'après le numéro de votre compte.",
+      "continue": "Continuer",
+      "availableMethods": "Moyens de paiement disponibles",
+      "methodsOnNextPage": "Les moyens disponibles s'afficheront sur la page de paiement."
     },
     "family": {
       "title": "Sécurité Familiale",
@@ -558,6 +566,11 @@
     "callUnknownLocal": "Inconnu (évaluation locale)",
     "callUnknown": "Numéro inconnu",
     "kwismoAlert": "Alerte Kwismo",
-    "openLink": "Ouvrir"
+    "openLink": "Ouvrir",
+    "linkOpenError": "Impossible d'ouvrir ce lien.",
+    "notifNotFound": "Notification introuvable.",
+    "notifStatusRead": "Statut : Lue",
+    "watchVideo": "Regarder la vidéo",
+    "readMore": "En savoir plus"
   }
 }

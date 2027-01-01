@@ -63,6 +63,8 @@ def _out(c) -> CampaignOut:
         id=c.id,
         titre_fr=c.titreFr, titre_en=c.titreEn, corps_fr=c.corpsFr, corps_en=c.corpsEn,
         categorie=c.categorie, route=c.route,
+        image_url=c.imageUrl, video_url=c.videoUrl, lien_url=c.lienUrl,
+        lien_label_fr=c.lienLabelFr, lien_label_en=c.lienLabelEn,
         declencheur=c.declencheur, date_programmee=c.dateProgrammee, recurrence=c.recurrence,
         heure_envoi=c.heureEnvoi, jours_semaine=days, jour_du_mois=c.jourDuMois,
         date_debut=c.dateDebut, date_fin=c.dateFin,
@@ -80,6 +82,8 @@ def _data(p: CampaignIn) -> dict:
         "titreFr": p.titre_fr.strip(), "titreEn": p.titre_en.strip(),
         "corpsFr": p.corps_fr.strip(), "corpsEn": p.corps_en.strip(),
         "categorie": p.categorie, "route": (p.route or None),
+        "imageUrl": p.image_url, "videoUrl": p.video_url, "lienUrl": p.lien_url,
+        "lienLabelFr": (p.lien_label_fr or "").strip() or None, "lienLabelEn": (p.lien_label_en or "").strip() or None,
         "declencheur": p.declencheur,
         "dateProgrammee": as_utc(p.date_programmee), "recurrence": p.recurrence,
         "heureEnvoi": p.heure_envoi,
@@ -178,6 +182,8 @@ async def duplicate_campaign(campaign_id: str, admin_id: str) -> CampaignOut:
     copy = await db.campaign.create(data={
         "titreFr": c.titreFr + " (copie)", "titreEn": c.titreEn + " (copy)",
         "corpsFr": c.corpsFr, "corpsEn": c.corpsEn, "categorie": c.categorie, "route": c.route,
+        "imageUrl": c.imageUrl, "videoUrl": c.videoUrl, "lienUrl": c.lienUrl,
+        "lienLabelFr": c.lienLabelFr, "lienLabelEn": c.lienLabelEn,
         "declencheur": c.declencheur, "dateProgrammee": None, "recurrence": c.recurrence,
         "heureEnvoi": c.heureEnvoi, "joursSemaine": c.joursSemaine, "jourDuMois": c.jourDuMois,
         "cible": c.cible, "conditions": c.conditions, "utilisateursCibles": c.utilisateursCibles,
@@ -305,6 +311,8 @@ async def _deliver_to(c, users: list, occurrence: str) -> int:
                 n = await db.notification.create(data={
                     "userId": u.id, "texte": corps, "titre": titre, "categorie": c.categorie,
                     "route": c.route, "campagneId": c.id, "lu": False,
+                    "imageUrl": c.imageUrl, "videoUrl": c.videoUrl, "lienUrl": c.lienUrl,
+                    "lienLabel": (c.lienLabelEn if english else c.lienLabelFr),
                 })
                 notif_id = n.id
             await db.campaigndelivery.create(data={

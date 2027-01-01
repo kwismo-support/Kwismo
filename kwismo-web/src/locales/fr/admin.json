@@ -706,7 +706,11 @@
       "conseil": "Conseil",
       "promotion": "Promotion",
       "info": "Information",
-      "alerte": "Alerte"
+      "alerte": "Alerte",
+      "cybersecurite": "Cybersécurité",
+      "arnaque": "Arnaques",
+      "actualite": "Actualité Kwismo",
+      "mise_a_jour": "Mise à jour"
     },
     "route": {
       "none": "Aucun (ouvre l'application)",
@@ -782,7 +786,14 @@
     "statRead": "Notifications lues",
     "statReadRate": "Taux de lecture",
     "statPushOk": "Push envoyés",
-    "statPushFail": "Push en échec"
+    "statPushFail": "Push en échec",
+    "mediaTitle": "Contenu riche (page de détail)",
+    "mediaHelp": "Facultatif. Liens https uniquement : affichés quand l'utilisateur ouvre la notification.",
+    "imageUrl": "Image (lien)",
+    "videoUrl": "Vidéo (lien)",
+    "linkUrl": "Lien web à consulter",
+    "linkLabelFr": "Texte du bouton (FR)",
+    "linkLabelEn": "Texte du bouton (EN)"
   },
   "payments": {
     "pageTitle": "Paiement",

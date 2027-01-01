@@ -9,6 +9,7 @@ import {
   Alert,
   AppState,
   Linking,
+  TextInput,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +19,7 @@ import { Icon } from '@/shared/ui/Icon';
 import { HeaderBar } from '@/shared/components/HeaderBar';
 import { useAppTheme } from '@/shared/hooks/useAppTheme';
 import { useSubscriptionStore } from '@/features/subscriptions/store/subscriptionStore';
-import { subscriptionsApi } from '@/features/subscriptions/services/subscriptions.api';
+import { subscriptionsApi, type PaymentOptions } from '@/features/subscriptions/services/subscriptions.api';
 
 const POLL_MS = 4000;
 const POLL_MAX_MS = 10 * 60 * 1000;
@@ -36,7 +37,12 @@ export default function SubscriptionCheckoutScreen() {
   const selectedPlan = availablePlans.find((p) => p.id === params.planId) || availablePlans[0];
 
   const [loading, setLoading] = useState(false);
-  const [quote, setQuote] = useState<{ price: number; serviceFee: number; total: number; currency: string } | null>(null);
+  const [options, setOptions] = useState<PaymentOptions | null>(null);
+  const [country, setCountry] = useState<string | null>(null);
+  const [stage, setStage] = useState<'country' | 'pay'>('country');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const quote = options?.quote ?? null;
   const [waiting, setWaiting] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [successModalVisible, setSuccessModalVisible] = useState(false);
@@ -67,10 +73,27 @@ export default function SubscriptionCheckoutScreen() {
     return false;
   }, [selectedPlan, activatePlanLocally, t]);
 
+  // Le pays proposé par défaut vient du numéro de téléphone du compte (pas de la position du téléphone).
   useEffect(() => {
     if (!selectedPlan) return;
-    subscriptionsApi.getQuote(selectedPlan.id).then(setQuote).catch(() => setQuote(null));
-  }, [selectedPlan?.id]);
+    subscriptionsApi
+      .getPaymentOptions(selectedPlan.id, country)
+      .then((o) => {
+        setOptions(o);
+        if (o && !country) setCountry(o.selectedCountry);
+      })
+      .catch(() => setOptions(null));
+  }, [selectedPlan?.id, country]);
+
+  const flag = (code?: string | null) =>
+    !code || code === 'XX'
+      ? '🌍'
+      : String.fromCodePoint(...code.toUpperCase().split('').map((c) => 127397 + c.charCodeAt(0)));
+  const countryName = (code?: string | null) =>
+    options?.countries.find((c) => c.code === code)?.name || code || t('subscriptions.checkout.chooseCountry');
+  const filteredCountries = (options?.countries || []).filter((c) =>
+    c.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
 
   // Sondage tant qu'on attend la confirmation, + vérification immédiate au retour dans l'app.
   useEffect(() => {
@@ -102,7 +125,7 @@ export default function SubscriptionCheckoutScreen() {
   const handlePay = async () => {
     setLoading(true);
     try {
-      const res = await subscriptionsApi.subscribe(selectedPlan.id);
+      const res = await subscriptionsApi.subscribe(selectedPlan.id, country);
       if (!res.success || !res.checkoutUrl || !res.paymentId) {
         Alert.alert(t('subscriptions.checkout.errorTitle'), res.message || t('subscriptions.checkout.errorDesc'));
         return;
@@ -201,20 +224,49 @@ export default function SubscriptionCheckoutScreen() {
           </View>
         </View>
 
-        {/* Paiement sécurisé */}
-        <View className="flex-row items-center p-4 rounded-2xl border mb-5 bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800">
-          <View className="wx-10 hx-10 rounded-xl bg-brand-blue items-center justify-center mr-3">
-            <Icon name="solar:shield-check-bold" size={20} color="#FFFFFF" />
-          </View>
-          <View className="flex-1">
-            <Text className="text-sm font-bold text-slate-900 dark:text-white">
-              {t('subscriptions.checkout.securePayTitle')}
+        {/* Pays de paiement : proposé d'après le numéro du compte, modifiable */}
+        {!waiting && (
+          <View className="p-4 rounded-2xl border mb-5 bg-white dark:bg-brand-cardDark border-slate-200 dark:border-slate-800">
+            <Text className="text-[11px] font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">
+              {t('subscriptions.checkout.paymentCountry')}
             </Text>
-            <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t('subscriptions.checkout.securePayDesc')}
-            </Text>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => { setSearch(''); setPickerOpen(true); }}
+              className="flex-row items-center hx-12"
+            >
+              <Text className="text-2xl mr-3">{flag(country)}</Text>
+              <Text className="flex-1 text-sm font-bold text-slate-900 dark:text-white">{countryName(country)}</Text>
+              <Text className="text-xs font-semibold text-brand-blue">{t('subscriptions.checkout.change')}</Text>
+            </TouchableOpacity>
+            {options?.defaultCountry ? (
+              <Text className="text-[11px] mt-1 text-slate-500 dark:text-slate-400">
+                {t('subscriptions.checkout.countryFromAccount')}
+              </Text>
+            ) : null}
+
+            {stage === 'pay' && (
+              <View className="mt-4">
+                <Text className="text-[11px] font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">
+                  {t('subscriptions.checkout.availableMethods')}
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {(options?.methods || []).map((m) => (
+                    <View key={m.code} className="px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
+                      <Text className="text-xs font-semibold text-slate-800 dark:text-slate-200">{m.name}</Text>
+                    </View>
+                  ))}
+                  {(options?.methods || []).length === 0 && (
+                    <Text className="text-xs text-slate-500 dark:text-slate-400">{t('subscriptions.checkout.methodsOnNextPage')}</Text>
+                  )}
+                </View>
+                <Text className="text-[11px] mt-3 text-slate-500 dark:text-slate-400">
+                  {t('subscriptions.checkout.securePayDesc')}
+                </Text>
+              </View>
+            )}
           </View>
-        </View>
+        )}
 
         {waiting ? (
           <View className="items-center mb-4">
@@ -237,6 +289,15 @@ export default function SubscriptionCheckoutScreen() {
               <Text className="text-sm font-bold text-white">{t('subscriptions.checkout.checkNow')}</Text>
             </TouchableOpacity>
           </View>
+        ) : stage === 'country' ? (
+          <TouchableOpacity
+            onPress={() => setStage('pay')}
+            disabled={!country}
+            activeOpacity={0.8}
+            className="w-full hx-14 rounded-2xl bg-brand-blue items-center justify-center"
+          >
+            <Text className="text-sm font-bold text-white">{t('subscriptions.checkout.continue')}</Text>
+          </TouchableOpacity>
         ) : (
           <TouchableOpacity
             onPress={handlePay}
@@ -257,6 +318,39 @@ export default function SubscriptionCheckoutScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+
+      {/* Sélecteur de pays */}
+      <Modal visible={pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="rounded-t-3xl bg-white dark:bg-brand-cardDark p-5" style={{ maxHeight: '80%', paddingBottom: insets.bottom + 16 }}>
+            <Text className="text-base font-bold mb-3 text-slate-900 dark:text-white">{t('subscriptions.checkout.chooseCountry')}</Text>
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder={t('subscriptions.checkout.searchCountry')}
+              placeholderTextColor="#94A3B8"
+              className="hx-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white mb-3"
+            />
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {filteredCountries.map((c) => (
+                <TouchableOpacity
+                  key={c.code}
+                  activeOpacity={0.7}
+                  onPress={() => { setCountry(c.code); setStage('country'); setPickerOpen(false); }}
+                  className="flex-row items-center hx-12"
+                >
+                  <Text className="text-2xl mr-3">{flag(c.code)}</Text>
+                  <Text className={`flex-1 text-sm ${c.code === country ? 'font-bold text-brand-blue' : 'text-slate-900 dark:text-white'}`}>{c.name}</Text>
+                  {c.code === country ? <Icon name="solar:check-circle-bold" size={18} color="#2563EB" /> : null}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity onPress={() => setPickerOpen(false)} className="hx-12 items-center justify-center mt-2">
+              <Text className="text-sm font-semibold text-slate-500">{t('common.close')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Modal de Succès */}
       <Modal visible={successModalVisible} transparent animationType="fade">

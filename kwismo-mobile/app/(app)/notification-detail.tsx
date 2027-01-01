@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Image, Linking } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -58,6 +58,12 @@ export default function NotificationDetailScreen() {
     }
   };
 
+  // Seuls les liens https sont ouverts (les liens sont saisis par l'administration).
+  const openExternal = (url?: string | null) => {
+    if (url && /^https:\/\//i.test(url)) Linking.openURL(url).catch(() => toast.error(t('msg.linkOpenError')));
+  };
+  const [imageFailed, setImageFailed] = useState(false);
+
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '';
     try {
@@ -106,7 +112,7 @@ export default function NotificationDetailScreen() {
         ) : !notification ? (
           <View className="py-20 items-center justify-center">
             <Text className="text-sm font-medium text-slate-500 dark:text-slate-400">
-              Notification introuvable.
+              {t('msg.notifNotFound')}
             </Text>
           </View>
         ) : (
@@ -136,6 +142,40 @@ export default function NotificationDetailScreen() {
               </Text>
             </View>
 
+            {notification.image_url && !imageFailed ? (
+              <Image
+                source={{ uri: notification.image_url }}
+                resizeMode="cover"
+                onError={() => setImageFailed(true)}
+                className="w-full rounded-2xl bg-slate-100 dark:bg-brand-cardDark"
+                style={{ aspectRatio: 16 / 9 }}
+              />
+            ) : null}
+
+            {notification.video_url ? (
+              <TouchableOpacity
+                activeOpacity={0.88}
+                onPress={() => openExternal(notification.video_url)}
+                className="hx-12 rounded-2xl bg-slate-900 dark:bg-white/10 flex-row items-center justify-center"
+              >
+                <Icon name="solar:play-circle-bold" color="#FFFFFF" size={22} />
+                <Text className="font-bold text-sm text-white ml-2">{t('msg.watchVideo')}</Text>
+              </TouchableOpacity>
+            ) : null}
+
+            {notification.lien_url ? (
+              <TouchableOpacity
+                activeOpacity={0.88}
+                onPress={() => openExternal(notification.lien_url)}
+                className="hx-12 rounded-2xl border border-brand-green flex-row items-center justify-center"
+              >
+                <Icon name="solar:link-round-bold" color="#00A859" size={20} />
+                <Text className="font-bold text-sm text-brand-green ml-2">
+                  {notification.lien_label || t('msg.readMore')}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+
             {notification.route ? (
               <TouchableOpacity
                 activeOpacity={0.88}
@@ -150,7 +190,7 @@ export default function NotificationDetailScreen() {
               <View className="flex-row items-center space-x-2">
                 <Icon name="solar:check-read-linear" color="#00A859" size={20} />
                 <Text className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                  Statut : Lue
+                  {t('msg.notifStatusRead')}
                 </Text>
               </View>
             </View>

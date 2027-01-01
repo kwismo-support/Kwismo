@@ -1,7 +1,7 @@
 import { apiClient } from '@/shared/lib/axios';
 
 export type CampaignStatus = 'brouillon' | 'programmee' | 'en_cours' | 'publiee' | 'suspendue' | 'annulee' | 'archivee';
-export type CampaignCategory = 'conseil' | 'promotion' | 'info' | 'alerte';
+export type CampaignCategory = 'conseil' | 'promotion' | 'info' | 'alerte' | 'cybersecurite' | 'arnaque' | 'actualite' | 'mise_a_jour';
 export type CampaignTrigger = 'manuel' | 'programme' | 'recurrent';
 export type CampaignRecurrence = 'daily' | 'weekly' | 'monthly';
 export type CampaignTarget = 'tous' | 'conditions' | 'utilisateurs';
@@ -20,6 +20,11 @@ export interface CampaignInput {
   corps_en: string;
   categorie: CampaignCategory;
   route: string | null;
+  image_url: string | null;
+  video_url: string | null;
+  lien_url: string | null;
+  lien_label_fr: string | null;
+  lien_label_en: string | null;
   declencheur: CampaignTrigger;
   date_programmee: string | null;
   recurrence: CampaignRecurrence | null;

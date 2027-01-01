@@ -13,3 +13,7 @@ class NotificationOut(BaseModel):
     titre: str | None = None
     categorie: str = "system"
     route: str | None = None
+    image_url: str | None = None
+    video_url: str | None = None
+    lien_url: str | None = None
+    lien_label: str | None = None

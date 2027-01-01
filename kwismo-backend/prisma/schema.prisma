@@ -432,8 +432,12 @@ model Notification {
   user       User     @relation(fields: [userId], references: [id])
   texte      String
   titre      String?
-  categorie  String   @default("system") // system | conseil | promotion | info | alerte
+  categorie  String   @default("system") // system | conseil | promotion | info | alerte | cybersecurite | arnaque | actualite | mise_a_jour
   route      String?  // ecran de l'app a ouvrir au clic (ex: "/(app)/plans")
+  imageUrl   String?
+  videoUrl   String?
+  lienUrl    String?
+  lienLabel  String?
   campagneId String?
   lu         Boolean  @default(false)
   date       DateTime @default(now())
@@ -454,6 +458,11 @@ model Campaign {
   corpsEn     String
   categorie   String  @default("info")      // conseil | promotion | info | alerte
   route       String?                       // ecran ouvert au clic dans l'app
+  imageUrl    String?                       // contenu riche affiche dans le detail
+  videoUrl    String?
+  lienUrl     String?
+  lienLabelFr String?
+  lienLabelEn String?
   statut      String  @default("brouillon") // brouillon | programmee | en_cours | publiee | suspendue | annulee | archivee
 
   // Declenchement : manuel (envoi immediat) | programme (une date) | recurrent

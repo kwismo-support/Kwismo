@@ -26,10 +26,14 @@ async def list_notifications(user_id: str, page: int, page_size: int):
         order={"date": "desc"},
     )
     out = [
-        NotificationOut(id=n.id, texte=n.texte, lu=n.lu, date=n.date, titre=n.titre, categorie=n.categorie, route=n.route)
+        NotificationOut(id=n.id, texte=n.texte, lu=n.lu, date=n.date, titre=n.titre, categorie=n.categorie, route=n.route, **_media(n))
         for n in items
     ]
     return Page(items=out, total=total, page=page, page_size=page_size)
+
+
+def _media(n) -> dict:
+    return {"image_url": n.imageUrl, "video_url": n.videoUrl, "lien_url": n.lienUrl, "lien_label": n.lienLabel}
 
 
 # ---------------------------------------------------------------------------
@@ -47,7 +51,7 @@ async def get_notification_detail(notif_id: str, user_id: str) -> NotificationOu
         await db.notification.update(where={"id": notif_id}, data={"lu": True})
         notif.lu = True
 
-    return NotificationOut(id=notif.id, texte=notif.texte, lu=notif.lu, date=notif.date, titre=notif.titre, categorie=notif.categorie, route=notif.route)
+    return NotificationOut(id=notif.id, texte=notif.texte, lu=notif.lu, date=notif.date, titre=notif.titre, categorie=notif.categorie, route=notif.route, **_media(notif))
 
 
 async def delete_notification(notif_id: str, user_id: str) -> None:

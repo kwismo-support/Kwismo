@@ -8,7 +8,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.modules.payments import service
 from app.modules.payments.fees import GROUPS
 from app.modules.payments.schemas import (
-    FeePreviewOut, FeeRulesIn, FeeRulesOut, MyPaymentOut, MySubscriptionOut, PaymentOut, QuoteOut, PaymentSettingsIn, PaymentSettingsOut, PaymentStatusOut,
+    FeePreviewOut, FeeRulesIn, FeeRulesOut, MyPaymentOut, MySubscriptionOut, PaymentOptionsOut, PaymentOut, QuoteOut, PaymentSettingsIn, PaymentSettingsOut, PaymentStatusOut,
     SubscribeIn, SubscribeOut, TestResult,
 )
 
@@ -87,6 +87,13 @@ async def subscribe(payload: SubscribeIn, user: CurrentUser = Depends(get_curren
 async def quote(plan_id: str, country: str | None = Query(None, min_length=2, max_length=2),
                 user: CurrentUser = Depends(get_current_user)):
     return await service.quote(user.id, plan_id, country)
+
+
+@router.get("/subscriptions/payment-options", response_model=PaymentOptionsOut, responses=AUTH_RESPONSES,
+            summary="Pays et moyens de paiement proposes (pays par defaut = numero du compte)")
+async def payment_options(plan_id: str, country: str | None = Query(None, min_length=2, max_length=2),
+                          user: CurrentUser = Depends(get_current_user)):
+    return await service.payment_options(user.id, plan_id, country)
 
 
 @router.get("/subscriptions/payments", response_model=list[MyPaymentOut], responses=AUTH_RESPONSES,

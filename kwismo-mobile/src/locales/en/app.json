@@ -477,7 +477,15 @@
       "reopen": "Reopen payment page",
       "checkNow": "I have paid, check",
       "paymentNotCompleted": "The payment was not completed. No amount was validated.",
-      "serviceFee": "Service fee"
+      "serviceFee": "Service fee",
+      "paymentCountry": "Payment country",
+      "chooseCountry": "Choose a country",
+      "searchCountry": "Search a country",
+      "change": "Change",
+      "countryFromAccount": "Suggested from your account phone number.",
+      "continue": "Continue",
+      "availableMethods": "Available payment methods",
+      "methodsOnNextPage": "Available methods will be shown on the payment page."
     },
     "family": {
       "title": "Family Security Hub",
@@ -558,6 +566,11 @@
     "callUnknownLocal": "Unknown (local assessment)",
     "callUnknown": "Unknown number",
     "kwismoAlert": "Kwismo alert",
-    "openLink": "Open"
+    "openLink": "Open",
+    "linkOpenError": "Unable to open this link.",
+    "notifNotFound": "Notification not found.",
+    "notifStatusRead": "Status: Read",
+    "watchVideo": "Watch the video",
+    "readMore": "Read more"
   }
 }

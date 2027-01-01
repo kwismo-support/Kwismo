@@ -111,3 +111,22 @@ class MySubscriptionOut(BaseModel):
     active: bool
     plan_code: str | None = None
     date_fin: datetime | None = None
+
+
+class CountryOpt(BaseModel):
+    code: str
+    name: str
+    currency: str | None = None
+
+
+class MethodOpt(BaseModel):
+    code: str
+    name: str
+
+
+class PaymentOptionsOut(BaseModel):
+    default_country: str | None = Field(None, description="Pays deduit du numero de telephone du compte.")
+    selected_country: str | None
+    countries: list[CountryOpt]
+    methods: list[MethodOpt]
+    quote: QuoteOut

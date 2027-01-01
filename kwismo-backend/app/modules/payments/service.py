@@ -181,7 +181,7 @@ async def save_fee_rules(rules: list[FeeRule], admin_id: str) -> list[FeeRule]:
 
 async def detect_country(user_id: str, hint: str | None = None) -> str | None:
     if hint and len(hint) == 2 and hint.isalpha():
-        return hint.upper()
+        return None if hint.upper() == "XX" else hint.upper()
     phones = await db.userphone.find_many(where={"userId": user_id}, include={"country": True},
                                           order={"createdAt": "asc"})
     for ph in phones:
@@ -212,6 +212,64 @@ async def quote(user_id: str, plan_id: str, country: str | None) -> dict:
     iso = await detect_country(user_id, country)
     fee = compute_fee(await get_fee_rules(), plan.prixFcfa, iso)
     return client_breakdown(plan.prixFcfa, fee, cfg.currency if cfg else "XAF")
+
+
+INTERNATIONAL = "XX"
+_RATES_TTL = 3600.0
+_rates_cache: tuple[float, list[dict]] | None = None
+
+
+def parse_rates(rows) -> tuple[list[dict], dict[str, list[dict]]]:
+    """(pays disponibles, reseaux par pays) a partir de la liste des tarifs du prestataire."""
+    countries: dict[str, dict] = {}
+    methods: dict[str, list[dict]] = {}
+    for r in rows or []:
+        code = str(r.get("country_code", "")).upper()
+        if len(code) != 2 or code.startswith("X"):  # XC/XY/XX : pays techniques (USD)
+            continue
+        if not (r.get("payin") or {}).get("available"):
+            continue
+        countries.setdefault(code, {"code": code, "name": r.get("country_name") or code, "currency": r.get("currency")})
+        name, ncode = r.get("network_name") or r.get("network_code"), r.get("network_code")
+        if ncode and all(m["code"] != ncode for m in methods.setdefault(code, [])):
+            methods[code].append({"code": ncode, "name": name})
+    return sorted(countries.values(), key=lambda c: c["name"]), methods
+
+
+async def _rates() -> list[dict]:
+    global _rates_cache
+    if _rates_cache and time.time() - _rates_cache[0] < _RATES_TTL:
+        return _rates_cache[1]
+    secrets = await _load_secrets()
+    key = secrets.get("api_key")
+    if not key:
+        return []
+    try:
+        rows = await _call("GET", "/pricing/my-rates/", key)
+    except HTTPException:
+        return _rates_cache[1] if _rates_cache else []
+    rows = rows if isinstance(rows, list) else (rows or {}).get("results", [])
+    _rates_cache = (time.time(), rows)
+    return rows
+
+
+async def payment_options(user_id: str, plan_id: str, country: str | None) -> dict:
+    """Pays proposes (defaut = pays du numero de telephone du compte) et moyens de ce pays."""
+    default = await detect_country(user_id, None)
+    countries, methods = parse_rates(await _rates())
+    chosen = (country or default or "").upper() or None
+    if chosen == INTERNATIONAL:
+        chosen_methods = [{"code": "card", "name": "Carte bancaire / Bank card"}]
+    else:
+        chosen_methods = methods.get(chosen or "", [])
+    quote_country = None if chosen == INTERNATIONAL else chosen
+    return {
+        "default_country": default,
+        "selected_country": chosen,
+        "countries": countries + [{"code": INTERNATIONAL, "name": "International", "currency": "USD"}],
+        "methods": chosen_methods,
+        "quote": await quote(user_id, plan_id, quote_country),
+    }
 
 
 async def preview_fee(amount: int, country: str | None) -> dict:

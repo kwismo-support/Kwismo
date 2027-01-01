@@ -9,6 +9,10 @@ export interface NotificationBackendItem {
   titre?: string | null;
   categorie?: string;
   route?: string | null;
+  image_url?: string | null;
+  video_url?: string | null;
+  lien_url?: string | null;
+  lien_label?: string | null;
 }
 
 export interface PaginatedNotifications {

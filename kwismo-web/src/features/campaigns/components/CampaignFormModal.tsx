@@ -13,6 +13,7 @@ import {
 const EMPTY: CampaignInput = {
   titre_fr: '', titre_en: '', corps_fr: '', corps_en: '',
   categorie: 'info', route: null,
+  image_url: null, video_url: null, lien_url: null, lien_label_fr: null, lien_label_en: null,
   declencheur: 'manuel', date_programmee: null, recurrence: null, heure_envoi: null,
   jours_semaine: [], jour_du_mois: null, date_debut: null, date_fin: null,
   cible: 'tous', conditions: null, utilisateurs_cibles: [],
@@ -135,7 +136,7 @@ export function CampaignFormModal({ open, initial, onClose, onSave }: Props) {
             <div>
               <label className={lbl}>{t('admin:campaigns.fieldCategory')}</label>
               <select className={cls} value={form.categorie} onChange={(e) => set('categorie', e.target.value as any)}>
-                {['conseil', 'promotion', 'info', 'alerte'].map((c) => (
+                {['cybersecurite', 'arnaque', 'actualite', 'conseil', 'promotion', 'info', 'alerte', 'mise_a_jour'].map((c) => (
                   <option key={c} value={c}>{t(`admin:campaigns.category.${c}`)}</option>
                 ))}
               </select>
@@ -147,6 +148,37 @@ export function CampaignFormModal({ open, initial, onClose, onSave }: Props) {
                   <option key={r} value={r}>{r ? t(`admin:campaigns.route.${r}`) : t('admin:campaigns.route.none')}</option>
                 ))}
               </select>
+            </div>
+          </div>
+          <div className="rounded-lg border border-slate-200 dark:border-white/10 p-3 space-y-3">
+            <div>
+              <div className="text-xs font-semibold">{t('admin:campaigns.mediaTitle')}</div>
+              <div className="text-[11px] text-slate-500">{t('admin:campaigns.mediaHelp')}</div>
+            </div>
+            <div>
+              <label className={lbl}>{t('admin:campaigns.imageUrl')}</label>
+              <input className={cls} placeholder="https://…/image.jpg" value={form.image_url || ''} onChange={(e) => set('image_url', e.target.value.trim() || null)} />
+              {form.image_url && /^https:\/\//i.test(form.image_url) && (
+                <img src={form.image_url} alt="" className="mt-2 max-h-32 rounded-md border border-slate-200 dark:border-white/10" />
+              )}
+            </div>
+            <div>
+              <label className={lbl}>{t('admin:campaigns.videoUrl')}</label>
+              <input className={cls} placeholder="https://youtu.be/… ou https://…/video.mp4" value={form.video_url || ''} onChange={(e) => set('video_url', e.target.value.trim() || null)} />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="md:col-span-1">
+                <label className={lbl}>{t('admin:campaigns.linkUrl')}</label>
+                <input className={cls} placeholder="https://kwismo.com/…" value={form.lien_url || ''} onChange={(e) => set('lien_url', e.target.value.trim() || null)} />
+              </div>
+              <div>
+                <label className={lbl}>{t('admin:campaigns.linkLabelFr')}</label>
+                <input className={cls} maxLength={60} value={form.lien_label_fr || ''} onChange={(e) => set('lien_label_fr', e.target.value || null)} />
+              </div>
+              <div>
+                <label className={lbl}>{t('admin:campaigns.linkLabelEn')}</label>
+                <input className={cls} maxLength={60} value={form.lien_label_en || ''} onChange={(e) => set('lien_label_en', e.target.value || null)} />
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-5">

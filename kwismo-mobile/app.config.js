@@ -1,4 +1,5 @@
 const { execSync } = require('child_process');
+const fs = require('fs');
 
 module.exports = ({ config }) => {
   // 1. Détection de la branche Git courante (en local ou dans EAS Build)
@@ -52,6 +53,12 @@ module.exports = ({ config }) => {
     env = 'staging';
   }
 
+  // Notifications push Android (FCM) : fichier google-services.json de Firebase (contient les 3 applis :
+  // com.kwismo.mobile, .staging, .dev). Fourni soit via la variable EAS de type fichier GOOGLE_SERVICES_JSON,
+  // soit en plaçant google-services.json à la racine de kwismo-mobile. Sans lui, le push hors-app ne peut pas fonctionner.
+  const googleServicesFile =
+    process.env.GOOGLE_SERVICES_JSON || (fs.existsSync('./google-services.json') ? './google-services.json' : undefined);
+
   const projectId = process.env.EAS_PROJECT_ID || config.extra?.eas?.projectId;
 
   return {
@@ -77,6 +84,7 @@ module.exports = ({ config }) => {
         monochromeImage: './assets/adaptive-icon-monochrome.png',
       },
       package: packageName,
+      ...(googleServicesFile ? { googleServicesFile } : {}),
     },
     web: {
       favicon: './assets/icon.png',

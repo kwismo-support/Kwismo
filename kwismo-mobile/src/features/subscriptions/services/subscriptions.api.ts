@@ -2,6 +2,14 @@ import { apiClient } from '@/shared/services/apiClient';
 import i18next from 'i18next';
 import type { SubscriptionPlanItem, FamilyMemberItem } from '../types/subscription.types';
 
+export interface PaymentOptions {
+  defaultCountry: string | null;
+  selectedCountry: string | null;
+  countries: { code: string; name: string; currency?: string | null }[];
+  methods: { code: string; name: string }[];
+  quote: { price: number; serviceFee: number; total: number; currency: string };
+}
+
 export const subscriptionsApi = {
   // Récupérer les formules actives configurées par l'administrateur
   getActivePlans: async (): Promise<SubscriptionPlanItem[]> => {
@@ -30,9 +38,26 @@ export const subscriptionsApi = {
     return null;
   },
 
+  // Pays proposés (défaut = pays du numéro du compte) + moyens de paiement du pays choisi
+  getPaymentOptions: async (planId: string, country?: string | null): Promise<PaymentOptions | null> => {
+    const q = `plan_id=${encodeURIComponent(planId)}${country ? `&country=${encodeURIComponent(country)}` : ''}`;
+    const res = await apiClient.get(`/subscriptions/payment-options?${q}`);
+    if (res.success && res.data) {
+      const d = res.data;
+      return {
+        defaultCountry: d.default_country ?? null,
+        selectedCountry: d.selected_country ?? null,
+        countries: d.countries ?? [],
+        methods: d.methods ?? [],
+        quote: { price: d.quote.price, serviceFee: d.quote.service_fee, total: d.quote.total, currency: d.quote.currency },
+      };
+    }
+    return null;
+  },
+
   // Démarre un paiement : renvoie l'URL de la page de paiement
-  subscribe: async (planId: string): Promise<{ success: boolean; message: string; paymentId?: string; checkoutUrl?: string }> => {
-    const res = await apiClient.post('/subscriptions/subscribe', { plan_id: planId });
+  subscribe: async (planId: string, country?: string | null): Promise<{ success: boolean; message: string; paymentId?: string; checkoutUrl?: string }> => {
+    const res = await apiClient.post('/subscriptions/subscribe', { plan_id: planId, country: country || undefined });
     if (res.success && res.data?.checkout_url) {
       return { success: true, message: '', paymentId: res.data.payment_id, checkoutUrl: res.data.checkout_url };
     }

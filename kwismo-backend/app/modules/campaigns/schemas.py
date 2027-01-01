@@ -3,9 +3,9 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import field_validator, BaseModel, Field
 
-Categorie = Literal["conseil", "promotion", "info", "alerte"]
+Categorie = Literal["conseil", "promotion", "info", "alerte", "cybersecurite", "arnaque", "actualite", "mise_a_jour"]
 Declencheur = Literal["manuel", "programme", "recurrent"]
 Recurrence = Literal["daily", "weekly", "monthly"]
 Cible = Literal["tous", "conditions", "utilisateurs"]
@@ -28,6 +28,23 @@ class CampaignIn(BaseModel):
     corps_en: str = Field("", max_length=1000)
     categorie: Categorie = "info"
     route: str | None = Field(None, max_length=120, description="Écran ouvert au clic, ex: /(app)/plans")
+
+    # Contenu riche affiché dans la page de détail de la notification (https uniquement).
+    image_url: str | None = Field(None, max_length=500)
+    video_url: str | None = Field(None, max_length=500, description="Lien vidéo (fichier .mp4, YouTube, etc.) ouvert au clic.")
+    lien_url: str | None = Field(None, max_length=500, description="Lien web à consulter.")
+    lien_label_fr: str | None = Field(None, max_length=60)
+    lien_label_en: str | None = Field(None, max_length=60)
+
+    @field_validator("image_url", "video_url", "lien_url")
+    @classmethod
+    def _https_only(cls, v: str | None) -> str | None:
+        v = (v or "").strip()
+        if not v:
+            return None
+        if not v.lower().startswith("https://") or " " in v:
+            raise ValueError("Lien https:// valide requis / A valid https:// link is required")
+        return v
 
     declencheur: Declencheur = "manuel"
     date_programmee: datetime | None = None
