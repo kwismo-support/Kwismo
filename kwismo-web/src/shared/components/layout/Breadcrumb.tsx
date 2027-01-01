@@ -11,6 +11,14 @@ const ROUTE_LABELS: Record<string, string> = {
   ussd:       'nav.ussd',
   access:     'nav.access',
   reports:    'nav.reports',
+  plans:      'nav.plans',
+  settings:   'nav.settings',
+  campaigns:  'nav.campaigns',
+  payments:   'nav.payments',
+  'link-rules': 'nav.linkRules',
+  profile:    'nav.profile',
+  notifications: 'nav.notifications',
+  user:       'nav.userPortal',
 };
 
 export function Breadcrumb() {
