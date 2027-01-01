@@ -82,6 +82,7 @@
         }
       ],
       "expo-updates",
+      "expo-notifications",
       [
         "expo-contacts",
         {
