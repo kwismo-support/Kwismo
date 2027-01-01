@@ -70,6 +70,20 @@ object Verifier {
     }
   }
 
+  /** POST JSON with automatic token refresh on 401. Returns (status, body). */
+  fun postAuthed(ctx: Context, path: String, body: String, timeout: Int = 3000): Pair<Int, String?> {
+    val base = GuardStore.get(ctx, "apiBase").trimEnd('/')
+    var token = GuardStore.get(ctx, "accessToken")
+    if (base.isEmpty() || token.isEmpty()) return Pair(-1, null)
+    var res = post(base + path, token, body, timeout)
+    if (res.first == 401) {
+      val fresh = refresh(ctx, base, timeout) ?: return res
+      token = fresh
+      res = post(base + path, token, body, timeout)
+    }
+    return res
+  }
+
   /** GET with automatic token refresh on 401. Returns (status, body). */
   fun getAuthed(ctx: Context, path: String, timeout: Int = 8000): Pair<Int, String?> {
     val base = GuardStore.get(ctx, "apiBase").trimEnd('/')

@@ -572,5 +572,47 @@
     "notifStatusRead": "Statut : Lue",
     "watchVideo": "Regarder la vidéo",
     "readMore": "En savoir plus"
+  },
+  "linkGuard": {
+    "title": "Protection des liens",
+    "desc": "Kwismo vérifie les liens reçus par WhatsApp, SMS, e-mail… avant leur ouverture. Un lien dangereux est bloqué avec une page d'avertissement ; vous gardez toujours le choix de continuer.",
+    "statusOn": "Kwismo vérifie vos liens.",
+    "statusOff": "Activez la protection : choisissez Kwismo comme application d'ouverture des liens.",
+    "activate": "Activer la protection des liens",
+    "previewDanger": "Aperçu : lien dangereux",
+    "previewSensitive": "Aperçu : lien sensible",
+    "checkManual": "Vérifier un lien",
+    "checkTitle": "Vérifier un lien",
+    "checkDesc": "Collez un lien reçu pour savoir s'il présente des signes d'arnaque. Seuls le site et le chemin sont analysés, jamais le contenu après le « ? ».",
+    "paste": "Coller",
+    "check": "Vérifier",
+    "error": "Vérification impossible pour le moment. Vérifiez votre connexion et le lien.",
+    "level": {
+      "safe": "Aucun signe d'arnaque détecté",
+      "suspicious": "Lien sensible",
+      "dangerous": "Lien dangereux détecté"
+    },
+    "levelDesc": {
+      "safe": "Cela ne garantit pas que le lien est sûr. Restez vigilant et ne saisissez jamais de code ou de mot de passe sur un site inconnu.",
+      "suspicious": "Ce lien présente des signes inhabituels. N'y saisissez aucun code, mot de passe ni information bancaire.",
+      "dangerous": "Ce lien présente de forts signes d'arnaque ou d'hameçonnage. Ne l'ouvrez pas et ne saisissez aucune information."
+    },
+    "reason": {
+      "brand_lookalike": "Le nom imite celui d'une marque ou d'un opérateur connu.",
+      "risky_tld": "Terminaison d'adresse souvent utilisée pour des arnaques.",
+      "no_https": "Connexion non sécurisée (sans HTTPS).",
+      "shortener": "Lien raccourci qui masque la destination.",
+      "ip_host": "Adresse numérique au lieu d'un nom de site.",
+      "punycode": "Nom de site avec caractères trompeurs.",
+      "bait_words": "Mots typiques d'arnaque (gain, vérification, code…).",
+      "blocklist": "Site signalé comme dangereux.",
+      "credentials_in_url": "Adresse construite pour tromper sur le vrai site.",
+      "many_subdomains": "Adresse anormalement longue.",
+      "many_hyphens": "Adresse avec de nombreux tirets.",
+      "odd_port": "Port inhabituel.",
+      "bad_scheme": "Type de lien dangereux.",
+      "digit_substitution": "Lettres remplacées par des chiffres.",
+      "very_long": "Adresse très longue."
+    }
   }
 }

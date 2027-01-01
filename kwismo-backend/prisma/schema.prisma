@@ -651,3 +651,18 @@ model UserSubscription {
 
   @@index([userId])
 }
+
+// ---------------------------------------------------------------------------
+// Protection des liens : regles de domaines (bloques / autorises)
+// ---------------------------------------------------------------------------
+
+model LinkRule {
+  id        String   @id @default(cuid())
+  domain    String   @unique // domaine enregistrable en minuscules, ex: "orange-money-gain.top"
+  type      String   // block | allow
+  source    String   @default("admin") // admin | feed | report
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([type])
+}

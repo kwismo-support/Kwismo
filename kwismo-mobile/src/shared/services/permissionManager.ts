@@ -12,6 +12,9 @@ export interface PermissionStatusResult {
   missingPermissions: string[];
 }
 
+/** Flip to true when the SMS model is trained and the disclosure screen exists. */
+export const SMS_PROTECTION_ENABLED = false;
+
 let Notifications: any = null;
 try {
   Notifications = require('expo-notifications');
@@ -124,9 +127,15 @@ export const permissionManager = {
           PermissionsAndroid.PERMISSIONS.CALL_PHONE,
           PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
           PermissionsAndroid.PERMISSIONS.WRITE_CONTACTS,
-          PermissionsAndroid.PERMISSIONS.READ_SMS,
-          PermissionsAndroid.PERMISSIONS.RECEIVE_SMS,
         ];
+        // SMS protection: permissions stay declared in app.json, but the runtime
+        // prompt is only shown once the feature ships (prominent disclosure first).
+        if (SMS_PROTECTION_ENABLED) {
+          perms.push(
+            PermissionsAndroid.PERMISSIONS.READ_SMS,
+            PermissionsAndroid.PERMISSIONS.RECEIVE_SMS,
+          );
+        }
         if (Platform.Version >= 33) {
           perms.push(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
         }

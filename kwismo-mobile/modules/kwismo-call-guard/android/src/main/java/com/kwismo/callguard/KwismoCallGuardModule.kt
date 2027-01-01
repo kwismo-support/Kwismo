@@ -28,6 +28,7 @@ class KwismoCallGuardModule : Module() {
       e.apply()
       Notifier.ensureChannel(ctx)
       NotifPoller.schedule(ctx)
+      if (!LinkGate.isDefaultBrowser(ctx)) LinkGate.rememberCurrentBrowser(ctx)
     }
 
     // Tokens refreshed by the native side while the app was closed; JS adopts them on next start.
@@ -57,6 +58,20 @@ class KwismoCallGuardModule : Module() {
     }
 
     // Lets testers (and the settings screen) preview exactly what a real call would show.
+    // --- Link protection -------------------------------------------------------------------------------
+    Function("isDefaultBrowser") { LinkGate.isDefaultBrowser(ctx) }
+    Function("requestDefaultBrowser") { LinkGate.requestDefaultBrowser(ctx, appContext.currentActivity) }
+    Function("setLinkGuardEnabled") { enabled: Boolean -> LinkGate.setEnabled(ctx, enabled) }
+    Function("isLinkGuardEnabled") { LinkGate.isEnabled(ctx) }
+    Function("previewLinkWarning") { level: String ->
+      ctx.startActivity(
+        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://exemple-arnaque.top/verifier"))
+          .setClass(ctx, LinkGateActivity::class.java)
+          .putExtra("preview", true).putExtra("level", level)
+          .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+      )
+    }
+
     Function("simulate") { kind: String, number: String ->
       val t = GuardText(ctx)
       if (kind == "threat") {

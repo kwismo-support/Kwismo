@@ -120,6 +120,41 @@ export const callGuard = {
     }
   },
 
+  // --- Protection des liens (Android) ---------------------------------------------------------------
+  isDefaultBrowser(): boolean {
+    try {
+      return NativeGuard ? NativeGuard.isDefaultBrowser() : false;
+    } catch {
+      return false;
+    }
+  },
+
+  requestDefaultBrowser(): void {
+    try {
+      NativeGuard?.requestDefaultBrowser();
+    } catch {}
+  },
+
+  setLinkGuardEnabled(enabled: boolean): void {
+    try {
+      NativeGuard?.setLinkGuardEnabled(enabled);
+    } catch {}
+  },
+
+  isLinkGuardEnabled(): boolean {
+    try {
+      return NativeGuard ? NativeGuard.isLinkGuardEnabled() : false;
+    } catch {
+      return false;
+    }
+  },
+
+  previewLinkWarning(level: 'dangerous' | 'suspicious'): void {
+    try {
+      NativeGuard?.previewLinkWarning(level);
+    } catch {}
+  },
+
   simulate(kind: 'threat' | 'ended' | 'ended-threat', number: string): void {
     try {
       NativeGuard?.simulate(kind, number);

@@ -25,4 +25,19 @@ class GuardText(ctx: Context) {
   val openApp get() = if (fr) "Ouvrir Kwismo" else "Open Kwismo"
   val channelName get() = if (fr) "Protection des appels" else "Call protection"
   val testNumberLabel get() = if (fr) "Test Kwismo" else "Kwismo test"
+
+  val linkDangerTitle get() = if (fr) "Lien dangereux détecté" else "Dangerous link detected"
+  val linkSensitiveTitle get() = if (fr) "Lien sensible" else "Sensitive link"
+  val linkDangerBody get() =
+    if (fr) "Kwismo a bloqué ce lien car il présente de forts signes d'arnaque ou d'hameçonnage. Il pourrait chercher à voler vos codes, vos mots de passe ou votre argent."
+    else "Kwismo blocked this link because it shows strong signs of a scam or phishing. It may try to steal your codes, passwords or money."
+  val linkSensitiveBody get() =
+    if (fr) "Ce lien présente des signes inhabituels. Ne saisissez aucun code, mot de passe ni information bancaire si vous n'êtes pas certain de sa provenance."
+    else "This link shows unusual signs. Do not enter any code, password or banking detail unless you are sure where it comes from."
+  val linkSite get() = if (fr) "Site concerné" else "Website"
+  val linkBack get() = if (fr) "Revenir en lieu sûr" else "Back to safety"
+  val linkContinue get() = if (fr) "Continuer quand même" else "Continue anyway"
+  val linkNote get() = if (fr) "Kwismo ne peut pas garantir qu'un lien est dangereux : la décision vous appartient." else "Kwismo cannot be certain a link is dangerous: the decision is yours."
+  val linkChannel get() = if (fr) "Protection des liens" else "Link protection"
+  val linkBlockedNotif get() = if (fr) "Lien dangereux bloqué" else "Dangerous link blocked"
 }

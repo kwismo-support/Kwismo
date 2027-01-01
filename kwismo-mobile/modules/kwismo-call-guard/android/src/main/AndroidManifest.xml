@@ -7,6 +7,15 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.INTERNET" />
 
+  <!-- Lets the module list the installed browsers (Android 11+ package visibility). -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="https" />
+    </intent>
+  </queries>
+
   <application>
     <!-- Declared in the manifest: Android wakes the app for every call event,
          even if the app is closed, cleared from recents, or the phone just rebooted. -->
@@ -35,5 +44,22 @@
       android:name="com.kwismo.callguard.NotifPoller"
       android:permission="android.permission.BIND_JOB_SERVICE"
       android:exported="false" />
+
+    <!-- Link protection: when Kwismo is the default browser, links from any app come here first. -->
+    <activity
+      android:name="com.kwismo.callguard.LinkGateActivity"
+      android:exported="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:taskAffinity="">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="http" />
+        <data android:scheme="https" />
+      </intent-filter>
+    </activity>
   </application>
 </manifest>

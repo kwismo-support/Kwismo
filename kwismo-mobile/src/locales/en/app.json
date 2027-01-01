@@ -572,5 +572,47 @@
     "notifStatusRead": "Status: Read",
     "watchVideo": "Watch the video",
     "readMore": "Read more"
+  },
+  "linkGuard": {
+    "title": "Link protection",
+    "desc": "Kwismo checks links received by WhatsApp, SMS, e-mail… before they open. A dangerous link is blocked with a warning page; you can always choose to continue.",
+    "statusOn": "Kwismo is checking your links.",
+    "statusOff": "Turn protection on: choose Kwismo as your link opener.",
+    "activate": "Turn on link protection",
+    "previewDanger": "Preview: dangerous link",
+    "previewSensitive": "Preview: sensitive link",
+    "checkManual": "Check a link",
+    "checkTitle": "Check a link",
+    "checkDesc": "Paste a link you received to see whether it shows signs of a scam. Only the site and path are analysed, never what follows the \"?\".",
+    "paste": "Paste",
+    "check": "Check",
+    "error": "Unable to check right now. Check your connection and the link.",
+    "level": {
+      "safe": "No sign of a scam detected",
+      "suspicious": "Sensitive link",
+      "dangerous": "Dangerous link detected"
+    },
+    "levelDesc": {
+      "safe": "This does not guarantee the link is safe. Stay alert and never enter a code or password on an unknown site.",
+      "suspicious": "This link shows unusual signs. Do not enter any code, password or banking detail there.",
+      "dangerous": "This link shows strong signs of a scam or phishing. Do not open it and do not enter any information."
+    },
+    "reason": {
+      "brand_lookalike": "The name imitates a known brand or operator.",
+      "risky_tld": "Address ending often used in scams.",
+      "no_https": "Insecure connection (no HTTPS).",
+      "shortener": "Shortened link that hides the destination.",
+      "ip_host": "Numeric address instead of a site name.",
+      "punycode": "Site name with misleading characters.",
+      "bait_words": "Typical scam words (prize, verification, code…).",
+      "blocklist": "Site reported as dangerous.",
+      "credentials_in_url": "Address built to hide the real site.",
+      "many_subdomains": "Unusually long address.",
+      "many_hyphens": "Address with many hyphens.",
+      "odd_port": "Unusual port.",
+      "bad_scheme": "Dangerous link type.",
+      "digit_substitution": "Letters replaced by digits.",
+      "very_long": "Very long address."
+    }
   }
 }

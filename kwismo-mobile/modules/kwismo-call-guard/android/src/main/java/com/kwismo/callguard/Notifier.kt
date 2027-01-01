@@ -83,4 +83,31 @@ object Notifier {
     } catch (e: Exception) {
     }
   }
+
+  private const val LINK_CHANNEL = "kwismo_links"
+
+  fun notifyLink(ctx: Context, id: Int, title: String, body: String) {
+    try {
+      if (Build.VERSION.SDK_INT >= 33 &&
+        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+      ) return
+      val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(LINK_CHANNEL) == null) {
+        nm.createNotificationChannel(NotificationChannel(LINK_CHANNEL, GuardText(ctx).linkChannel, NotificationManager.IMPORTANCE_HIGH))
+      }
+      val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+      val pi = launch?.let { PendingIntent.getActivity(ctx, id, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+      val n = NotificationCompat.Builder(ctx, LINK_CHANNEL)
+        .setSmallIcon(ctx.applicationInfo.icon)
+        .setContentTitle(title)
+        .setContentText(body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setAutoCancel(true)
+        .apply { if (pi != null) setContentIntent(pi) }
+        .build()
+      nm.notify(id, n)
+    } catch (e: Exception) {
+    }
+  }
 }

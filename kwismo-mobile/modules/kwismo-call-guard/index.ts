@@ -22,6 +22,11 @@ export interface KwismoCallGuardNative {
   isEnabled(): boolean;
   canDrawOverlays(): boolean;
   openOverlaySettings(): void;
+  isDefaultBrowser(): boolean;
+  requestDefaultBrowser(): void;
+  setLinkGuardEnabled(enabled: boolean): void;
+  isLinkGuardEnabled(): boolean;
+  previewLinkWarning(level: 'dangerous' | 'suspicious'): void;
   simulate(kind: 'threat' | 'ended' | 'ended-threat', number: string): void;
 }
 
