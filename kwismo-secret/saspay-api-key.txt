@@ -1,0 +1,4 @@
+Cle API secrete SasPay (LIVE) - a saisir dans Admin > Paiement (champ « Cle API »), jamais dans le code.
+Stockee chiffree en base une fois saisie dans l'admin.
+
+sk_live_uDvwmqH-yC1TGzgrEMK1Nqh3_n4r5vzhoJJQ6yzttok
