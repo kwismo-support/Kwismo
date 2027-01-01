@@ -31,6 +31,7 @@ const SettingsPage         = lazy(() => import('@/features/settings'));
 const PlansPage            = lazy(() => import('@/features/plans'));
 const CampaignsPage        = lazy(() => import('@/features/campaigns'));
 const PaymentsPage         = lazy(() => import('@/features/payments'));
+const LinkRulesPage        = lazy(() => import('@/features/link-rules'));
 const PaymentReturnPage    = lazy(() => import('@/features/payment-return'));
 const NotificationsPage    = lazy(() => import('@/features/notifications'));
 const LegalPage            = lazy(() => import('@/features/legal/LegalPage'));
@@ -90,6 +91,7 @@ export function AppRouter() {
                 <Route path="/app/plans" element={<PlansPage />} />
                 <Route path="/app/campaigns" element={<CampaignsPage />} />
                 <Route path="/app/payments" element={<PaymentsPage />} />
+                <Route path="/app/link-rules" element={<LinkRulesPage />} />
               </Route>
 
               <Route element={<RoleGuard roles={['user']} />}>

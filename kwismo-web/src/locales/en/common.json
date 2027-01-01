@@ -47,7 +47,8 @@
     "plans": "Plans & Pricing",
     "settings": "Settings",
     "campaigns": "Campaigns",
-    "payments": "Payment"
+    "payments": "Payment",
+    "linkRules": "Link protection"
   },
   "roles": {
     "admin": "Super Administrator",

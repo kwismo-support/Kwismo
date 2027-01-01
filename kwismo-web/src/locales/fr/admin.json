@@ -885,5 +885,46 @@
       "simResult": "Frais {{fee}} · Total débité {{total}} · Payé par {{payer}}",
       "accountNote": "Les montants sont envoyés au prestataire avec le mode « frais déduits » : le client est débité exactement du total affiché. Dans les Paramètres → Frais du compte prestataire, activez le choix du mode par l'API (ou réglez le mode « déduit »)."
     }
+  },
+  "linkRules": {
+    "pageTitle": "Protection des liens",
+    "pageSubtitle": "Domaines à bloquer ou à autoriser pour la protection des liens. Le niveau « sûr » signifie « aucun signal détecté », pas une garantie.",
+    "addTitle": "Ajouter une règle",
+    "block": "Bloquer",
+    "allow": "Autoriser",
+    "note": "Note (facultatif)",
+    "add": "Ajouter",
+    "sync": "Importer les listes publiques",
+    "syncHelp": "Récupère les domaines malveillants signalés publiquement (hébergeurs partagés exclus).",
+    "testTitle": "Tester un lien",
+    "test": "Analyser",
+    "level": {
+      "safe": "Aucun signal",
+      "suspicious": "Sensible",
+      "dangerous": "Dangereux"
+    },
+    "search": "Rechercher un domaine",
+    "all": "Toutes les règles",
+    "total": "{{count}} règle(s)",
+    "empty": "Aucune règle.",
+    "col": {
+      "domain": "Domaine",
+      "type": "Type",
+      "source": "Origine",
+      "note": "Note",
+      "date": "Date"
+    },
+    "src": {
+      "admin": "Admin",
+      "feed": "Liste publique",
+      "report": "Signalement"
+    },
+    "delete": "Supprimer",
+    "confirmTitle": "Supprimer la règle ?",
+    "confirmMsg": "Le domaine {{domain}} ne sera plus traité par cette règle.",
+    "added": "Règle ajoutée.",
+    "deleted": "Règle supprimée.",
+    "synced": "{{added}} ajoutés, {{skipped}} ignorés.",
+    "genericError": "Une erreur est survenue."
   }
 }

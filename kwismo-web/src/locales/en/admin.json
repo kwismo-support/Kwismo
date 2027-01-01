@@ -899,5 +899,46 @@
       "simResult": "Fee {{fee}} · Total charged {{total}} · Paid by {{payer}}",
       "accountNote": "Amounts are sent to the provider in \"deducted fees\" mode: the customer is charged exactly the displayed total. In the provider account Settings → Fees, enable API fee-mode override (or set the deducted mode)."
     }
+  },
+  "linkRules": {
+    "pageTitle": "Link protection",
+    "pageSubtitle": "Domains to block or allow for link protection. \"Safe\" means \"no signal detected\", not a guarantee.",
+    "addTitle": "Add a rule",
+    "block": "Block",
+    "allow": "Allow",
+    "note": "Note (optional)",
+    "add": "Add",
+    "sync": "Import public lists",
+    "syncHelp": "Fetches publicly reported malicious domains (shared hosts excluded).",
+    "testTitle": "Test a link",
+    "test": "Analyze",
+    "level": {
+      "safe": "No signal",
+      "suspicious": "Sensitive",
+      "dangerous": "Dangerous"
+    },
+    "search": "Search a domain",
+    "all": "All rules",
+    "total": "{{count}} rule(s)",
+    "empty": "No rules.",
+    "col": {
+      "domain": "Domain",
+      "type": "Type",
+      "source": "Source",
+      "note": "Note",
+      "date": "Date"
+    },
+    "src": {
+      "admin": "Admin",
+      "feed": "Public list",
+      "report": "Report"
+    },
+    "delete": "Delete",
+    "confirmTitle": "Delete this rule?",
+    "confirmMsg": "The domain {{domain}} will no longer be handled by this rule.",
+    "added": "Rule added.",
+    "deleted": "Rule deleted.",
+    "synced": "{{added}} added, {{skipped}} skipped.",
+    "genericError": "Something went wrong."
   }
 }
