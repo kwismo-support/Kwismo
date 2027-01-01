@@ -9,5 +9,6 @@ class BootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     GuardStore.sp(context).edit().putString("callState", "IDLE").remove("ringNumber").remove("ringChecked").apply()
     Notifier.ensureChannel(context)
+    NotifPoller.schedule(context)
   }
 }

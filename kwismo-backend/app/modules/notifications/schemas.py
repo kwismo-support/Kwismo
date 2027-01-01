@@ -17,3 +17,14 @@ class NotificationOut(BaseModel):
     video_url: str | None = None
     lien_url: str | None = None
     lien_label: str | None = None
+
+
+class PendingLocalOut(BaseModel):
+    """Notification a afficher par le relais natif (telephone sans push)."""
+
+    id: str
+    titre: str | None = None
+    texte: str
+    route: str | None = None
+    categorie: str = "system"
+    push_delivered: bool = Field(False, description="True si un push a deja ete envoye pour cette notification.")

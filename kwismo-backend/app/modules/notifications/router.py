@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.permissions import require_roles
 from app.core.schemas import AUTH_RESPONSES, Message, Page, NOT_FOUND_RESPONSE
 from app.modules.notifications import service
-from app.modules.notifications.schemas import NotificationOut
+from app.modules.notifications.schemas import NotificationOut, PendingLocalOut
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
@@ -26,6 +26,18 @@ async def list_notifications(
     user=Depends(require_roles("user", "admin", "partner", "superadmin")),
 ) -> Page[NotificationOut]:
     return await service.list_notifications(user.id, page, page_size)
+
+
+@router.get(
+    "/pending-local",
+    response_model=list[PendingLocalOut],
+    responses=AUTH_RESPONSES,
+    summary="Unread recent notifications for the native fallback / Notifications non lues pour le relais natif",
+)
+async def pending_local(
+    user=Depends(require_roles("user", "admin", "partner", "superadmin")),
+) -> list[PendingLocalOut]:
+    return await service.pending_local(user.id)
 
 
 @router.get(

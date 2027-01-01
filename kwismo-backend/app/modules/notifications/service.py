@@ -95,3 +95,21 @@ async def create_notification(user_id: str, message_key: str, lang: str = "fr") 
         await db.notification.create(data={"userId": user_id, "texte": texte})
     except Exception as exc:
         logger.warning("Impossible de creer la notification pour %s : %s", user_id, exc)
+
+
+async def pending_local(user_id: str, days: int = 7, limit: int = 20) -> list[dict]:
+    """Notifications non lues recentes, pour le relais natif (fonctionne sans Firebase)."""
+    from datetime import datetime, timedelta, timezone
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    rows = await db.notification.find_many(
+        where={"userId": user_id, "lu": False, "date": {"gte": since}}, order={"date": "desc"}, take=limit,
+    )
+    ids = [n.id for n in rows]
+    sent: set[str] = set()
+    if ids:
+        deliveries = await db.campaigndelivery.find_many(where={"notificationId": {"in": ids}, "pushStatut": "envoye"})
+        sent = {d.notificationId for d in deliveries if d.notificationId}
+    return [{
+        "id": n.id, "titre": n.titre, "texte": n.texte, "route": n.route,
+        "categorie": n.categorie, "push_delivered": n.id in sent,
+    } for n in rows]

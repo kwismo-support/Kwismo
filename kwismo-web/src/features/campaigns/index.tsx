@@ -12,6 +12,7 @@ import {
   type CampaignInput,
   type CampaignStats,
   type CampaignStatus,
+  type NewsScope,
 } from './services/campaigns.api';
 import { CampaignFormModal } from './components/CampaignFormModal';
 
@@ -55,6 +56,8 @@ export default function CampaignsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [confirm, setConfirm] = useState<{ c: Campaign; kind: 'cancel' | 'delete' | 'publish' } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [newsScope, setNewsScope] = useState<NewsScope>('cameroon');
+  const [importing, setImporting] = useState(false);
   const [stats, setStats] = useState<{ c: Campaign; s: CampaignStats } | null>(null);
 
   const load = useCallback(async () => {
@@ -122,6 +125,19 @@ export default function CampaignsPage() {
     }
   };
 
+  const importNews = async () => {
+    setImporting(true);
+    try {
+      const r = await campaignsApi.importNews(newsScope, 5);
+      toast.success(t('admin:campaigns.news.done', { count: r.created.length, skipped: r.skipped }));
+      await load();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.detail || t('admin:campaigns.genericError'));
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const openStats = async (c: Campaign) => {
     try {
       setStats({ c, s: await campaignsApi.stats(c.id) });
@@ -146,6 +162,24 @@ export default function CampaignsPage() {
           variant: 'primary',
         }]}
       />
+
+      <div className="bg-white dark:bg-brand-darkBg rounded-xl border border-slate-200 dark:border-white/10 shadow-sm p-4 flex flex-wrap items-center gap-3">
+        <Icon icon="solar:magic-stick-3-bold-duotone" className="text-2xl text-brand-blue" />
+        <div className="flex-1 min-w-[220px]">
+          <div className="text-sm font-semibold">{t('admin:campaigns.news.title')}</div>
+          <div className="text-[11px] text-slate-500">{t('admin:campaigns.news.help')}</div>
+        </div>
+        <select value={newsScope} onChange={(e) => setNewsScope(e.target.value as NewsScope)}
+          className="rounded-md border border-slate-300 dark:border-white/15 bg-white dark:bg-brand-darkBg px-3 py-1.5 text-xs">
+          {(['cameroon', 'africa', 'world'] as NewsScope[]).map((sc) => (
+            <option key={sc} value={sc}>{t(`admin:campaigns.news.scope.${sc}`)}</option>
+          ))}
+        </select>
+        <button type="button" disabled={importing} onClick={importNews}
+          className="px-4 py-2 rounded-md text-xs font-semibold bg-brand-blue text-white disabled:opacity-50">
+          {importing ? t('admin:campaigns.news.loading') : t('admin:campaigns.news.button')}
+        </button>
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard title={t('admin:campaigns.status.brouillon')} value={count('brouillon')} icon="solar:document-text-bold-duotone" color="text-slate-500 bg-slate-500/10" />

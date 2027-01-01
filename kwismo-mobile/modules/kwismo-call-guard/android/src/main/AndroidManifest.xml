@@ -29,5 +29,11 @@
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
       </intent-filter>
     </receiver>
+
+    <!-- Notification fallback that does not need Firebase: periodic, persisted across reboots. -->
+    <service
+      android:name="com.kwismo.callguard.NotifPoller"
+      android:permission="android.permission.BIND_JOB_SERVICE"
+      android:exported="false" />
   </application>
 </manifest>

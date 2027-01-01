@@ -50,7 +50,7 @@ object Verifier {
   private fun remaining(start: Long): Int =
     maxOf(1500L, minOf(4000L, DEADLINE_MS - (System.currentTimeMillis() - start))).toInt()
 
-  private fun refresh(ctx: Context, base: String, timeout: Int): String? {
+  fun refresh(ctx: Context, base: String, timeout: Int): String? {
     val rt = GuardStore.get(ctx, "refreshToken")
     if (rt.isEmpty()) return null
     val res = post("$base/auth/refresh", null, JSONObject().put("refresh_token", rt).toString(), timeout)
@@ -67,6 +67,40 @@ object Verifier {
       access
     } catch (ex: Exception) {
       null
+    }
+  }
+
+  /** GET with automatic token refresh on 401. Returns (status, body). */
+  fun getAuthed(ctx: Context, path: String, timeout: Int = 8000): Pair<Int, String?> {
+    val base = GuardStore.get(ctx, "apiBase").trimEnd('/')
+    var token = GuardStore.get(ctx, "accessToken")
+    if (base.isEmpty() || token.isEmpty()) return Pair(-1, null)
+    var res = get(base + path, token, timeout)
+    if (res.first == 401) {
+      val fresh = refresh(ctx, base, timeout) ?: return res
+      token = fresh
+      res = get(base + path, token, timeout)
+    }
+    return res
+  }
+
+  private fun get(url: String, bearer: String, timeout: Int): Pair<Int, String?> {
+    var conn: HttpURLConnection? = null
+    return try {
+      conn = (URL(url).openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = timeout
+        readTimeout = timeout
+        setRequestProperty("Accept", "application/json")
+        setRequestProperty("Authorization", "Bearer $bearer")
+      }
+      val code = conn.responseCode
+      val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+      Pair(code, stream?.bufferedReader()?.use { it.readText() })
+    } catch (e: Exception) {
+      Pair(-1, null)
+    } finally {
+      conn?.disconnect()
     }
   }
 

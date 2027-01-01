@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     brevo_smtp_user: str = ""
     brevo_smtp_key: str = ""
 
+    # Optionnel : reformulation FR/EN des brouillons d'actualite par un modele Claude.
+    anthropic_api_key: str = ""
+    news_ai_model: str = "claude-haiku-5-5"
+
     resend_api_key: str = ""
     email_from: str = ""
 

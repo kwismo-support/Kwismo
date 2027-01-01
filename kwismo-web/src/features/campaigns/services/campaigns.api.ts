@@ -62,7 +62,13 @@ export interface CampaignStats {
 
 export type CampaignAction = 'publish' | 'schedule' | 'pause' | 'resume' | 'cancel' | 'archive' | 'duplicate' | 'test';
 
+export type NewsScope = 'world' | 'africa' | 'cameroon';
+
 export const campaignsApi = {
+  async importNews(scope: NewsScope, limit = 5) {
+    return (await apiClient.post<{ created: Campaign[]; skipped: number; used_ai: boolean }>(
+      '/admin/campaigns/import-news', { scope, limit }, { timeout: 120000 })).data;
+  },
   async list(params: { statut?: string; categorie?: string; q?: string; page?: number }) {
     const res = await apiClient.get<{ items: Campaign[]; total: number }>('/admin/campaigns', {
       params: { page_size: 50, ...params },

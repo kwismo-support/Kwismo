@@ -47,4 +47,40 @@ object Notifier {
     } catch (e: Exception) {
     }
   }
+
+  private const val NEWS_CHANNEL = "kwismo_news"
+
+  /** A Kwismo "journal" notification shown by the polling fallback; tapping opens its detail page. */
+  fun notifyNews(ctx: Context, notifId: String, title: String, body: String) {
+    try {
+      if (Build.VERSION.SDK_INT >= 33 &&
+        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+      ) return
+      val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(NEWS_CHANNEL) == null) {
+        val ch = NotificationChannel(NEWS_CHANNEL, if (GuardStore.lang(ctx) == "en") "Kwismo news" else "Actualités Kwismo", NotificationManager.IMPORTANCE_HIGH)
+        nm.createNotificationChannel(ch)
+      }
+      val scheme = GuardStore.get(ctx, "scheme")
+      val intent = if (scheme.isNotEmpty()) {
+        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("$scheme://notification-detail?id=${android.net.Uri.encode(notifId)}")).setPackage(ctx.packageName)
+      } else {
+        ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: android.content.Intent()
+      }
+      intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      val id = notifId.hashCode()
+      val pi = PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      val n = NotificationCompat.Builder(ctx, NEWS_CHANNEL)
+        .setSmallIcon(ctx.applicationInfo.icon)
+        .setContentTitle(title)
+        .setContentText(body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setAutoCancel(true)
+        .setContentIntent(pi)
+        .build()
+      nm.notify(id, n)
+    } catch (e: Exception) {
+    }
+  }
 }

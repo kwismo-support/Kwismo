@@ -27,6 +27,7 @@ class KwismoCallGuardModule : Module() {
       if (options.containsKey("accessToken") || options.containsKey("refreshToken")) e.putBoolean("authDirty", false)
       e.apply()
       Notifier.ensureChannel(ctx)
+      NotifPoller.schedule(ctx)
     }
 
     // Tokens refreshed by the native side while the app was closed; JS adopts them on next start.

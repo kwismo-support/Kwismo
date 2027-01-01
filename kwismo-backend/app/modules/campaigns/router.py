@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.permissions import require_roles
 from app.core.schemas import AUTH_RESPONSES, Message, Page
 from app.modules.campaigns import service
-from app.modules.campaigns.schemas import AudiencePreview, CampaignIn, CampaignOut, CampaignStats, PushTokenIn
+from app.modules.campaigns.schemas import NewsImportIn, NewsImportOut, AudiencePreview, CampaignIn, CampaignOut, CampaignStats, PushTokenIn
 
 router = APIRouter(tags=["Campaigns"])
 ADMIN = ("super_admin", "admin")
@@ -31,6 +31,12 @@ async def create_campaign(payload: CampaignIn, user=Depends(require_roles(*ADMIN
              summary="[Admin] Aperçu de l'audience ciblée / Audience preview")
 async def audience_preview(payload: CampaignIn, user=Depends(require_roles(*ADMIN))):
     return await service.preview_audience(payload)
+
+
+@router.post("/admin/campaigns/import-news", response_model=NewsImportOut, responses=AUTH_RESPONSES,
+             summary="[Admin] Importer l'actualité cybersécurité en brouillons / Import cyber news as drafts")
+async def import_news(payload: NewsImportIn, user=Depends(require_roles(*ADMIN))):
+    return await service.import_news(payload.scope, payload.limit, user.id)
 
 
 @router.get("/admin/campaigns/{campaign_id}", response_model=CampaignOut, responses=AUTH_RESPONSES,

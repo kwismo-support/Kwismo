@@ -482,18 +482,21 @@ async def reconcile_pending(limit: int = 50) -> int:
 
 
 async def handle_webhook(raw_body: bytes, timestamp: str | None, signature: str | None) -> dict:
+    """Repond TOUJOURS 200 (le prestataire verifie l'URL a la creation du webhook, avant que le secret
+    existe chez nous) mais n'agit que si la signature est valide."""
     secret = (await _load_secrets()).get("webhook_secret")
-    if not secret:
-        raise _err(503, "Webhook non configure.", "Webhook not configured.")
+    if not secret or not signature:
+        return {"received": True, "verified": False}
     if not verify_signature(secret, timestamp, signature, raw_body):
-        raise _err(401, "Signature invalide.", "Invalid signature.")
+        logger.warning("Webhook de paiement ignore : signature invalide")
+        return {"received": True, "verified": False}
     try:
         event = str(json.loads(raw_body).get("event", ""))
     except ValueError:
-        raise _err(400, "Corps invalide.", "Invalid body.")
+        return {"received": True, "verified": True}
     if event.startswith("transaction."):
         await reconcile_pending()
-    return {"received": True}
+    return {"received": True, "verified": True}
 
 
 async def list_payments(page: int, page_size: int, statut: str | None):

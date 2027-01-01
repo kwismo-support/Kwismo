@@ -94,3 +94,14 @@ class AudiencePreview(BaseModel):
 class PushTokenIn(BaseModel):
     token: str = Field(..., min_length=10, max_length=300)
     plateforme: Literal["android", "ios"] = "android"
+
+
+class NewsImportIn(BaseModel):
+    scope: Literal["world", "africa", "cameroon"] = "cameroon"
+    limit: int = Field(5, ge=1, le=10)
+
+
+class NewsImportOut(BaseModel):
+    created: list[CampaignOut]
+    skipped: int = 0
+    used_ai: bool = False

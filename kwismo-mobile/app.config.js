@@ -53,11 +53,22 @@ module.exports = ({ config }) => {
     env = 'staging';
   }
 
-  // Notifications push Android (FCM) : fichier google-services.json de Firebase (contient les 3 applis :
-  // com.kwismo.mobile, .staging, .dev). Fourni soit via la variable EAS de type fichier GOOGLE_SERVICES_JSON,
-  // soit en plaçant google-services.json à la racine de kwismo-mobile. Sans lui, le push hors-app ne peut pas fonctionner.
-  const googleServicesFile =
+  // Notifications push Android (FCM) : google-services.json de Firebase, fourni soit par la variable EAS de type
+  // fichier GOOGLE_SERVICES_JSON, soit placé à la racine de kwismo-mobile. Il n'est utilisé que s'il contient
+  // une application Android portant exactement le nom de paquet de ce build (sinon le build échouerait) :
+  // les builds sans entrée (ex. dev) restent valides et utilisent le relais sans Firebase.
+  const googleServicesCandidate =
     process.env.GOOGLE_SERVICES_JSON || (fs.existsSync('./google-services.json') ? './google-services.json' : undefined);
+  let googleServicesFile;
+  if (googleServicesCandidate) {
+    try {
+      const gs = JSON.parse(fs.readFileSync(googleServicesCandidate, 'utf8'));
+      const hasPackage = (gs.client || []).some((c) => c?.client_info?.android_client_info?.package_name === packageName);
+      if (hasPackage) googleServicesFile = googleServicesCandidate;
+    } catch {
+      googleServicesFile = undefined;
+    }
+  }
 
   const projectId = process.env.EAS_PROJECT_ID || config.extra?.eas?.projectId;
 

@@ -793,7 +793,19 @@
     "videoUrl": "Vidéo (lien)",
     "linkUrl": "Lien web à consulter",
     "linkLabelFr": "Texte du bouton (FR)",
-    "linkLabelEn": "Texte du bouton (EN)"
+    "linkLabelEn": "Texte du bouton (EN)",
+    "news": {
+      "title": "Aide à la rédaction : actualité cybersécurité",
+      "help": "Récupère des articles récents et crée des BROUILLONS (texte FR/EN, lien, image si disponible). Rien n'est envoyé : vous relisez, modifiez, programmez ou publiez.",
+      "button": "Importer l'actualité",
+      "loading": "Import en cours…",
+      "done": "{{count}} brouillon(s) créé(s), {{skipped}} déjà importé(s).",
+      "scope": {
+        "cameroon": "Cameroun",
+        "africa": "Afrique",
+        "world": "Monde"
+      }
+    }
   },
   "payments": {
     "pageTitle": "Paiement",

@@ -103,20 +103,26 @@ async def test_client_maps_errors_without_leaking_key(monkeypatch) -> None:
 
 
 @pytest.mark.asyncio
-async def test_webhook_rejects_without_secret_and_bad_signature(monkeypatch) -> None:
+async def test_webhook_answers_200_but_does_nothing_when_unverified(monkeypatch) -> None:
+    called = []
+
+    async def rec(limit=50):
+        called.append(1)
+        return 0
+    monkeypatch.setattr(service, "reconcile_pending", rec)
+
     async def none():
         return {}
     monkeypatch.setattr(service, "_load_secrets", none)
-    with pytest.raises(HTTPException) as e1:
-        await service.handle_webhook(b"{}", "1", "x")
-    assert e1.value.status_code == 503
+    assert await service.handle_webhook(b"{}", "1", "x") == {"received": True, "verified": False}
 
     async def has():
         return {"webhook_secret": "whsec"}
     monkeypatch.setattr(service, "_load_secrets", has)
-    with pytest.raises(HTTPException) as e2:
-        await service.handle_webhook(b"{}", str(int(time.time())), "bad")
-    assert e2.value.status_code == 401
+    body = b'{"event":"transaction.success"}'
+    assert (await service.handle_webhook(body, str(int(time.time())), "bad"))["verified"] is False
+    assert (await service.handle_webhook(body, None, None))["verified"] is False  # ping de verification
+    assert called == []
 
 
 @pytest.mark.asyncio
@@ -133,7 +139,7 @@ async def test_webhook_valid_triggers_reconcile(monkeypatch) -> None:
     body = json.dumps({"event": "transaction.success", "data": {}}).encode()
     ts = str(int(time.time()))
     out = await service.handle_webhook(body, ts, service.compute_signature("whsec", ts, body))
-    assert out == {"received": True} and called == [1]
+    assert out == {"received": True, "verified": True} and called == [1]
 
 
 @pytest.mark.asyncio

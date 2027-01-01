@@ -411,3 +411,35 @@ async def register_push_token(user_id: str, token: str, plateforme: str) -> None
 
 async def unregister_push_token(user_id: str, token: str) -> None:
     await db.pushtoken.update_many(where={"token": token, "userId": user_id}, data={"actif": False})
+
+
+# ---------------------------------------------------------------------------
+# Import d'actualite cybersecurite (brouillons a relire)
+# ---------------------------------------------------------------------------
+
+async def import_news(scope: str, limit: int, admin_id: str) -> dict:
+    from app.modules.campaigns import news
+
+    if scope not in news.SOURCES:
+        raise _err(422, "Portée inconnue (world, africa, cameroon).", "Unknown scope (world, africa, cameroon).")
+    items = await news.fetch_items(scope)
+    created: list[CampaignOut] = []
+    skipped = 0
+    used_ai = False
+    for item in items:
+        if len(created) >= limit:
+            break
+        if await db.campaign.find_first(where={"lienUrl": item.link}):
+            skipped += 1
+            continue
+        draft = await news.ai_rewrite(item, scope)
+        used_ai = used_ai or draft is not None
+        draft = draft or news.template_draft(item, scope)
+        image = item.image or await news.fetch_cover_image(item.link)
+        payload = CampaignIn(
+            **draft, categorie=news.pick_category(item), declencheur="manuel", cible="tous",
+            image_url=image, lien_url=item.link,
+            lien_label_fr="Lire l'article", lien_label_en="Read the article",
+        )
+        created.append(await create_campaign(payload, admin_id))
+    return {"created": created, "skipped": skipped, "used_ai": used_ai}

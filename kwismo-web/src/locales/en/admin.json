@@ -807,7 +807,19 @@
     "videoUrl": "Video (link)",
     "linkUrl": "Web link to read",
     "linkLabelFr": "Button text (FR)",
-    "linkLabelEn": "Button text (EN)"
+    "linkLabelEn": "Button text (EN)",
+    "news": {
+      "title": "Writing assistant: cybersecurity news",
+      "help": "Fetches recent articles and creates DRAFTS (FR/EN text, link, image when available). Nothing is sent: you review, edit, schedule or publish.",
+      "button": "Import news",
+      "loading": "Importing…",
+      "done": "{{count}} draft(s) created, {{skipped}} already imported.",
+      "scope": {
+        "cameroon": "Cameroon",
+        "africa": "Africa",
+        "world": "World"
+      }
+    }
   },
   "payments": {
     "pageTitle": "Payment",
